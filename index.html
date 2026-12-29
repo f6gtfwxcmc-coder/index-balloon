@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<title>指數升空</title>
+<meta name="claude:search" content="A Traditional Chinese maths game for practising the laws of indices. The player taps one of four answers, 10 or 20 questions a round, and must be accurate and quick to unlock the next of 16 levels, from single laws to mixed rounds to multi-step expressions. A yellow hot-air balloon climbs a blue sky as answers are given. Also: index law quiz, exponent rules drill, 指數定律練習.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+HK:wght@400;500;800&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap">
+<style>
+:root{--sky:#1565d8;--deep:#0b3f94;--ink:#0a2350;--sun:#ffd02e;--red:#d92f45;--ok:#0c7a5b;--pale:#d9ebff}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--sky);color:#fff;font:16px/1.55 "Noto Sans HK","PingFang HK",sans-serif;overflow-x:clip}
+main{max-width:820px;margin:auto;padding:16px 16px 48px}
+h1{font-size:clamp(38px,10vw,52px);line-height:1.05;font-weight:800;margin:0 0 10px}
+h2{font-size:22px;line-height:1.25;font-weight:800;margin:30px 0 10px}
+p{margin:0 0 10px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-height:44px;border-radius:12px;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.go{background:var(--sun);color:var(--ink);font-weight:800;padding:12px 26px;font-size:18px}
+.quiet{background:var(--deep);padding:8px 16px}
+.m{font-family:"STIX Two Text","Times New Roman",serif;font-weight:500;white-space:nowrap}
+.m sup{font-size:.68em;line-height:0;vertical-align:.62em;margin-left:.04em}
+.m sup .o{margin:0 .06em}
+.m .o{margin:0 .22em}
+.m .f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.3;margin:0 .1em}
+.m .f>span{padding:.08em .2em}
+.m .f>span:first-child{border-bottom:.055em solid}
+.m .p{display:inline-block;transform:scaleY(2.1);vertical-align:middle;line-height:1;font-weight:400}
+.m .p+sup{vertical-align:1.45em}
+.hero{position:relative;min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-right:42%}
+.hero svg{position:absolute;right:-16px;top:0;width:46%;height:100%;overflow:visible}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:flex;background:var(--deep);border-radius:12px;padding:4px}
+.seg button{background:none;padding:6px 16px;border-radius:9px}
+.seg [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:800}
+.levels{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}
+.lv{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:#fff;color:var(--ink);padding:10px 14px;min-height:76px}
+.lv>b{font-size:20px}
+.lv .m{font-size:19px;display:block}
+.lv small{font-size:14px;display:block}
+.lv .st{text-align:right;font-size:14px}
+.lv:disabled{background:var(--deep);color:#c4dcff;cursor:default}
+.lv.next{background:var(--sun)}
+.stars{font-size:18px;letter-spacing:1px;display:block;white-space:nowrap}
+.stat{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) auto;gap:12px;align-items:center;padding:7px 0}
+.bar{height:12px;background:var(--deep);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.scene{position:relative;height:min(38vh,310px);min-height:210px;margin:12px 0;border-radius:20px;overflow:hidden;background:linear-gradient(#0b3f94,#2f86ee 65%,#8cc7ff)}
+.scene .bal{position:absolute;right:3%;width:19%;max-width:104px;bottom:0;transition:bottom .5s}
+.scene .hill{position:absolute;inset:auto 0 0;width:100%;height:20%}
+.q{position:absolute;inset:0 22% 0 4%;display:grid;place-items:center;font-size:clamp(30px,8.6vw,58px)}
+.ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ans button{background:#fff;color:var(--ink);font-size:clamp(25px,6.6vw,34px);min-height:88px;padding:6px;border-bottom:5px solid #9cc4f5}
+.ans button:disabled{cursor:default}
+.ans .dim{background:var(--pale);border-color:var(--pale);color:#48658f}
+.ans .right{background:var(--ok);color:#fff;border-color:#075540}
+.ans .wrong{background:var(--red);color:#fff;border-color:#981c2e}
+.card{background:#fff;color:var(--ink);border-radius:16px;padding:18px;margin-top:12px}
+.card h2{margin-top:0}
+.steps{overflow-x:auto;font-size:23px;line-height:1.5;margin:8px 0 14px;padding-bottom:4px}
+.steps div{padding:4px 0}
+.big{font-size:clamp(26px,7vw,36px);margin:4px 0;overflow-x:auto;padding:8px 0}
+.law{border-top:1px solid #c5d9f2;padding:12px 0}
+.law:first-of-type{border:0}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.res div{background:var(--deep);border-radius:14px;padding:14px}
+.res b{display:block;font-size:34px;line-height:1.2}
+.bigstars{font-size:52px;line-height:1.1;color:var(--sun)}
+@media(prefers-reduced-motion:reduce){.scene .bal{transition:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+{
+/* ---- math:start ---- */
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=rnd(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const until=(make,ok)=>{let v;do v=make();while(!ok(v));return v};
+const LET='abkmnpxy';
+const two=()=>pick(['ab','xy','mn','pq','hk']).split('');
+const base=()=>Math.random()<.25?String(pick([2,3,5,7])):pick([...LET]);
+const isN=b=>/\d/.test(b);
+const pw=(b,e)=>e===1?b:b+'^'+e;
+const rep=(b,n)=>Array(n).fill(b).join('·');
+/* 單項式：c／d 係係數，e 係各個底數嘅指數（負數即係喺分母） */
+const M=(e,c=1,d=1)=>({e,c,d});
+const show=({e,c,d})=>{let n=c===1?'':String(c),q=d===1?'':String(d);
+  for(const b in e){if(e[b]>0)n+=pw(b,e[b]);if(e[b]<0)q+=pw(b,-e[b])}
+  return q?`[${n||1}|${q}]`:n||'1'};
+const VAL={a:1.37,b:1.71,h:2.23,k:1.19,m:1.53,n:2.61,p:1.87,q:2.41,t:1.31,x:1.63,y:2.09};
+const lg=({e,c,d})=>{let s=Math.log(c/d);for(const b in e)s+=e[b]*Math.log(VAL[b]||+b);return s};
+const finish=(skill,q,ans,steps,wrong)=>{
+  const out=[],seen=[lg(ans)];
+  const add=(m,why)=>{if(out.length>2||!m||Object.values(m.e).some(v=>!v||!Number.isInteger(v)))return;
+    const v=lg(m);if(seen.some(s=>Math.abs(s-v)<1e-7))return;seen.push(v);out.push({s:show(m),why})};
+  wrong.forEach(w=>w&&add(...w));
+  const b0=Object.keys(ans.e);
+  for(const k of[1,-1,2,-2,3])for(const b of b0){const v=ans.e[b]+k;if(v*ans.e[b]>0)add(M({...ans.e,[b]:v},ans.c,ans.d),'公式啱，指數計錯數。')}
+  return{skill,q,ans:show(ans),steps,ch:shuffle([{s:show(ans),ok:1},...out])}};
+
+const G={
+mul(){const b=base(),[m,n]=until(()=>[rnd(1,9),rnd(1,9)],([m,n])=>m+n>2&&m+n<15&&m*n!==m+n),q=`${pw(b,m)}×${pw(b,n)}`;
+  return finish('mul',q,M({[b]:m+n}),[q,m+n<9&&`(${rep(b,m)})×(${rep(b,n)})`,`${b}^{${m}+${n}}`,pw(b,m+n)],[
+    [M({[b]:m*n}),m===1||n===1?`單獨一個底數，指數係 1，唔好漏咗。`:'相乘嗰陣，指數要加，唔係乘。'],
+    isN(b)?[M({[b*b]:m+n}),'底數唔變，唔好將底數乘埋。']:[M({[b]:m+n},2),'冇 2 倍：相乘只係將指數加埋。'],
+    m!==n&&[M({[b]:Math.abs(m-n)}),'相減係除法先用，乘法要加。']])},
+div(){const b=base(),[m,n]=until(()=>[rnd(3,12),rnd(1,9)],([m,n])=>m>n),q=`[${pw(b,m)}|${pw(b,n)}]`;
+  return finish('div',q,M({[b]:m-n}),[q,m<8&&`[${rep(b,m)}|${rep(b,n)}]`,`${b}^{${m}−${n}}`,pw(b,m-n)],[
+    n>1&&m%n===0&&[M({[b]:m/n}),'相除嗰陣，指數要減，唔係除。'],
+    [M({[b]:m+n}),'指數相加係乘法先用，除法要減。'],
+    n===1&&[M({[b]:m}),'分母單獨一個底數，指數係 1，要減 1。'],
+    isN(b)&&[M({1:m-n}),'底數唔變，唔好將底數相除。']])},
+pow(){const b=base(),[m,n]=until(()=>[rnd(2,9),rnd(2,5)],([m,n])=>m*n<37&&m+n>4),q=`(${pw(b,m)})^${n}`;
+  return finish('pow',q,M({[b]:m*n}),[q,n<5&&Array(n).fill(pw(b,m)).join('×'),`${b}^{${m}×${n}}`,pw(b,m*n)],[
+    [M({[b]:m+n}),'次方再次方，指數要乘，唔係加。'],
+    m**n<100&&[M({[b]:m**n}),`係 ${m}×${n}，唔係 ${m} 嘅 ${n} 次方。`],
+    !isN(b)&&[M({[b]:m*n},n),'外面嘅指數唔會變成係數。'],
+    [M({[b]:m*(n+1)}),'指數乘多咗一次。']])},
+prod(){const n=rnd(2,5);
+  if(Math.random()<.5){const b=pick([...LET]),k=pick(n===2?[2,3,4,5,6,7,8,9]:n===3?[2,3,4,5]:[2,3]),q=`(${k}${b})^${n}`;
+    return finish('prod',q,M({[b]:n},k**n),[q,`${k}^${n}×${b}^${n}`,`${k**n}${b}^${n}`],[
+      [M({[b]:n},k*n),`${k} 都要做 ${n} 次方，唔係 ${k}×${n}。`],[M({[b]:n},k),`括號入面嘅 ${k} 都要做 ${n} 次方。`],[M({[b]:1},k**n),`字母都要做 ${n} 次方。`]])}
+  const[a,b]=two(),q=`(${a}${b})^${n}`;
+  return finish('prod',q,M({[a]:n,[b]:n}),[q,n<4&&Array(n).fill(`(${a}${b})`).join(''),`${a}^${n}${b}^${n}`],shuffle([
+    [M({[a]:1,[b]:n}),'括號入面每一個因數都要做次方，第一個漏咗。'],[M({[a]:n,[b]:1}),'括號入面每一個因數都要做次方，第二個漏咗。'],[M({[a]:1,[b]:1},n),'次方唔係倍數，唔好將指數變係數。']]))},
+quot(){const n=rnd(2,5),t=rnd(1,4),ks=n===2?[2,3,4,5,6,7,8,9]:n===3?[2,3,4,5]:[2,3];
+  if(t===1){const b=pick([...LET]),k=pick(ks),q=`([${k}|${b}])^${n}`;
+    return finish('quot',q,M({[b]:-n},k**n),[q,`[${k}^${n}|${b}^${n}]`,`[${k**n}|${b}^${n}]`],[
+      [M({[b]:-n},k*n),`分子係 ${k} 嘅 ${n} 次方，唔係 ${k}×${n}。`],[M({[b]:-n},k),'分子都要做次方。'],[M({[b]:-1},k**n),'分母都要做次方。']])}
+  if(t===2){const b=pick([...LET]),k=pick(ks),q=`([${b}|${k}])^${n}`;
+    return finish('quot',q,M({[b]:n},1,k**n),[q,`[${b}^${n}|${k}^${n}]`,`[${b}^${n}|${k**n}]`],[
+      [M({[b]:n},1,k*n),`分母係 ${k} 嘅 ${n} 次方，唔係 ${k}×${n}。`],[M({[b]:n},1,k),'分母都要做次方。'],[M({[b]:1},1,k**n),'分子都要做次方。']])}
+  const[a,b]=two(),q=`([${a}|${b}])^${n}`;
+  return finish('quot',q,M({[a]:n,[b]:-n}),[q,n<4&&Array(n).fill(`[${a}|${b}]`).join('×'),`[${a}^${n}|${b}^${n}]`],[
+    [M({[a]:n,[b]:-1}),'分母都要做次方。'],[M({[a]:1,[b]:-n}),'分子都要做次方。'],[M({[a]:1,[b]:-1},n),'次方唔係倍數，唔好將指數變係數。']])},
+neg(){const b=base(),[m,n]=until(()=>[rnd(1,9),rnd(3,12)],([m,n])=>m<n),q=`[${pw(b,m)}|${pw(b,n)}]`,r=n-m;
+  return finish('neg',q,M({[b]:-r}),[q,n<8&&`[${rep(b,m)}|${rep(b,n)}]`,`[1|${b}^{${n}−${m}}]`,`[1|${pw(b,r)}]`],[
+    [M({[b]:r}),'分母嘅指數大啲，約完之後剩低嘅喺分母。'],[M({[b]:-(m+n)}),'約分要將指數相減，唔係加。'],
+    m>1&&n%m===0&&[M({[b]:-n/m}),'相除嗰陣，指數要減，唔係除。']])},
+
+/* 兩個 skill 一題 */
+c1(){const b=pick([...LET]),t=rnd(1,3);
+  if(t===1){const[m,n,p]=until(()=>[rnd(2,6),rnd(2,4),rnd(1,9)],([m,n])=>m+n>4),q=`(${pw(b,m)})^${n}×${pw(b,p)}`;
+    return finish('c1',q,M({[b]:m*n+p}),[q,`${pw(b,m*n)}×${pw(b,p)}`,`${b}^{${m*n}+${p}}`,pw(b,m*n+p)],[
+      [M({[b]:m+n+p}),'次方再次方要乘：先做括號嗰步。'],[M({[b]:m*n*p}),'最後一步係相乘，指數要加。'],[M({[b]:(m+p)*n}),`外面嘅 ${n} 只係管住括號入面。`]])}
+  if(t===2){const[m,n,p]=until(()=>[rnd(2,9),rnd(2,9),rnd(1,9)],([m,n,p])=>m+n>p&&m*n!==m+n),q=`[${pw(b,m)}×${pw(b,n)}|${pw(b,p)}]`;
+    return finish('c1',q,M({[b]:m+n-p}),[q,`[${pw(b,m+n)}|${pw(b,p)}]`,`${b}^{${m+n}−${p}}`,pw(b,m+n-p)],[
+      m*n>p&&[M({[b]:m*n-p}),'分子相乘，指數要加，唔係乘。'],[M({[b]:m+n+p}),'除法嗰步指數要減。']])}
+  const[m,n,p]=until(()=>[rnd(2,6),rnd(2,4),rnd(1,9)],([m,n,p])=>m+n>4&&m*n>p),q=`[(${pw(b,m)})^${n}|${pw(b,p)}]`;
+  return finish('c1',q,M({[b]:m*n-p}),[q,`[${pw(b,m*n)}|${pw(b,p)}]`,`${b}^{${m*n}−${p}}`,pw(b,m*n-p)],[
+    m+n>p&&[M({[b]:m+n-p}),'次方再次方，指數要乘，唔係加。'],[M({[b]:m*n+p}),'除法嗰步指數要減。'],p>1&&m*n%p===0&&[M({[b]:m*n/p}),'相除嗰陣，指數要減，唔係除。']])},
+c2(){const t=rnd(1,4),[a,b]=two();
+  if(t===1){const[m,n,p]=until(()=>[rnd(1,6),rnd(2,6),rnd(2,4)],([m,n,p])=>m!==n&&n+p>4),q=`(${pw(a,m)}${pw(b,n)})^${p}`;
+    return finish('c2',q,M({[a]:m*p,[b]:n*p}),[q,`${a}^{${m}×${p}}${b}^{${n}×${p}}`,pw(a,m*p)+pw(b,n*p)],[
+      [M({[a]:m+p,[b]:n+p}),'次方再次方，指數要乘，唔係加。'],[M({[a]:m*p,[b]:n}),'每個因數都要做次方，第二個漏咗。'],[M({[a]:m,[b]:n*p}),'每個因數都要做次方，第一個漏咗。']])}
+  if(t===2){const[k,n]=pick([[2,2],[3,2],[4,2],[5,2],[6,2],[2,3],[3,3],[2,4]]),m=rnd(3,7),q=`(${k}${pw(a,m)})^${n}`;
+    return finish('c2',q,M({[a]:m*n},k**n),[q,`${k}^${n}×${a}^{${m}×${n}}`,k**n+pw(a,m*n)],[
+      [M({[a]:m*n},k*n),`${k} 要做 ${n} 次方，唔係 ${k}×${n}。`],[M({[a]:m+n},k**n),'字母嘅指數要乘，唔係加。'],[M({[a]:m*n},k),`${k} 都要做 ${n} 次方。`]])}
+  if(t===3){const[m,n,p]=until(()=>[rnd(1,6),rnd(2,6),rnd(2,4)],([m,n,p])=>m!==n&&n+p>4),q=`([${pw(a,m)}|${pw(b,n)}])^${p}`;
+    return finish('c2',q,M({[a]:m*p,[b]:-n*p}),[q,`[${a}^{${m}×${p}}|${b}^{${n}×${p}}]`,`[${pw(a,m*p)}|${pw(b,n*p)}]`],[
+      [M({[a]:m+p,[b]:-(n+p)}),'次方再次方，指數要乘，唔係加。'],[M({[a]:m*p,[b]:-n}),'分母都要做次方。'],[M({[a]:m,[b]:-n*p}),'分子都要做次方。']])}
+  const[k,j,m,n]=until(()=>[rnd(2,6),rnd(2,6),rnd(1,8),rnd(2,8)],([k,j,m,n])=>k+j>4&&m*n!==m+n),q=`${k}${pw(a,m)}×${j}${pw(a,n)}`;
+  return finish('c2',q,M({[a]:m+n},k*j),[q,`(${k}×${j})×${a}^{${m}+${n}}`,k*j+pw(a,m+n)],[
+    [M({[a]:m+n},k+j),'係數要乘，指數先係加。'],[M({[a]:m*n},k*j),'字母相乘，指數要加，唔係乘。'],[M({[a]:m*n},k+j),'調轉咗：係數要乘，指數要加。']])},
+/* 三個 skill 一題 */
+c3(){const t=rnd(1,3),[a,b]=two();
+  if(t===1){const[k,n]=pick([[2,2],[3,2],[4,2],[5,2],[2,3],[3,3]]).slice(),[m,p]=until(()=>[rnd(3,7),rnd(2,9)],([m,p])=>m*n>p),q=`[(${k}${pw(a,m)})^${n}|${pw(a,p)}]`;
+    return finish('c3',q,M({[a]:m*n-p},k**n),[q,`[${k**n}${pw(a,m*n)}|${pw(a,p)}]`,`${k**n}${a}^{${m*n}−${p}}`,k**n+pw(a,m*n-p)],[
+      [M({[a]:m*n-p},k*n),`${k} 要做 ${n} 次方，唔係 ${k}×${n}。`],m+n>p&&[M({[a]:m+n-p},k**n),'次方再次方，指數要乘，唔係加。'],[M({[a]:m*n-p},k),`${k} 都要做 ${n} 次方。`]])}
+  if(t===2){const[m,n,p,r,s]=until(()=>[rnd(1,5),rnd(2,5),rnd(2,4),rnd(1,8),rnd(1,8)],([m,n,p,r,s])=>m!==n&&m*p>r&&n*p>s),q=`[(${pw(a,m)}${pw(b,n)})^${p}|${pw(a,r)}${pw(b,s)}]`;
+    return finish('c3',q,M({[a]:m*p-r,[b]:n*p-s}),[q,`[${pw(a,m*p)}${pw(b,n*p)}|${pw(a,r)}${pw(b,s)}]`,`${a}^{${m*p}−${r}}${b}^{${n*p}−${s}}`,pw(a,m*p-r)+pw(b,n*p-s)],[
+      [M({[a]:m*p+r,[b]:n*p+s}),'除法嗰步指數要減。'],m+p>r&&n+p>s&&[M({[a]:m+p-r,[b]:n+p-s}),'次方再次方，指數要乘，唔係加。'],n>s&&[M({[a]:m*p-r,[b]:n-s}),`${b} 都要做 ${p} 次方。`]])}
+  const[m,n,p,r,s]=until(()=>[rnd(1,5),rnd(2,5),rnd(2,4),rnd(1,8),rnd(1,8)],([m,n])=>m!==n),q=`(${pw(a,m)}${pw(b,n)})^${p}×${pw(a,r)}${pw(b,s)}`;
+  return finish('c3',q,M({[a]:m*p+r,[b]:n*p+s}),[q,`${pw(a,m*p)}${pw(b,n*p)}×${pw(a,r)}${pw(b,s)}`,`${a}^{${m*p}+${r}}${b}^{${n*p}+${s}}`,pw(a,m*p+r)+pw(b,n*p+s)],[
+    [M({[a]:m+p+r,[b]:n+p+s}),'次方再次方，指數要乘，唔係加。'],[M({[a]:m*p+r,[b]:n+s}),`${b} 都要做 ${p} 次方。`],[M({[a]:(m+r)*p,[b]:(n+s)*p}),`外面嘅 ${p} 只係管住括號入面。`]])},
+/* 測驗程度 */
+c4(){const t=rnd(1,4),[a,b]=two();
+  if(t===1){const[k,j,n,m]=until(()=>[rnd(2,5),rnd(2,4),rnd(2,3),rnd(5,12)],([k,j,n,m])=>k*j**n<140&&j**n!==j*n),x=pick(['t',a]),q=`${k}${pw(x,m)}×([${j}|${x}])^${n}`,c=k*j**n;
+    return finish('c4',q,M({[x]:m-n},c),[q,`${k}${pw(x,m)}×[${j**n}|${pw(x,n)}]`,`${c}${x}^{${m}−${n}}`,c+pw(x,m-n)],[
+      [M({[x]:m-n},k*j*n),`分子係 ${j} 嘅 ${n} 次方，唔係 ${j}×${n}。`],[M({[x]:m-1},c),`分母嘅 ${x} 都要做 ${n} 次方。`],[M({[x]:m+n},c),`${x} 喺分母，指數要減。`]])}
+  if(t===2){const[m,n,p,r,s]=until(()=>[rnd(1,5),rnd(2,5),rnd(2,4),rnd(1,14),rnd(1,14)],([m,n,p,r,s])=>m!==n&&(m*p-r)*(n*p-s)<0&&Math.abs(m*p-r)<8&&Math.abs(n*p-s)<10),q=`[(${pw(a,m)}${pw(b,n)})^${p}|${pw(a,r)}${pw(b,s)}]`,A=M({[a]:m*p-r,[b]:n*p-s});
+    return finish('c4',q,A,[q,`[${pw(a,m*p)}${pw(b,n*p)}|${pw(a,r)}${pw(b,s)}]`,show(A)],[
+      [M({[a]:Math.abs(m*p-r),[b]:Math.abs(n*p-s)}),'分母指數大啲嗰個字母，剩低嘅要留喺分母。'],[M({[a]:m*p+r,[b]:n*p+s}),'除法嗰步指數要減。'],[M({[a]:r-m*p,[b]:s-n*p}),'分子分母調轉咗。']])}
+  if(t===3){const x=a,[m,n,p,u,v]=until(()=>[rnd(2,5),rnd(2,4),rnd(2,7),rnd(2,6),rnd(2,4)],([m,n,p,u,v])=>m+n>4&&u+v>4&&m*n+p!==u*v),d=m*n+p-u*v,A=M({[x]:d}),q=`[(${pw(x,m)})^${n}×${pw(x,p)}|(${pw(x,u)})^${v}]`;
+    return finish('c4',q,A,[q,`[${pw(x,m*n)}×${pw(x,p)}|${pw(x,u*v)}]`,`[${pw(x,m*n+p)}|${pw(x,u*v)}]`,show(A)],[
+      [M({[x]:-d}),'睇清楚分子定分母嘅指數大，大嗰邊先有剩。'],[M({[x]:m+n+p-u-v}),'次方再次方，指數要乘，唔係加。'],[M({[x]:m*n*p-u*v}),'分子相乘，指數要加。']])}
+  const[k,n]=pick([[2,3],[3,2],[4,2],[5,2],[3,3]]),[m,i,r,s]=until(()=>[rnd(2,5),rnd(1,4),rnd(1,12),rnd(1,12)],([m,i,r,s])=>m!==i&&m*n>r&&i*n<s),A=M({[a]:m*n-r,[b]:i*n-s},k**(n-1)),q=`[(${k}${pw(a,m)}${pw(b,i)})^${n}|${k}${pw(a,r)}${pw(b,s)}]`;
+  return finish('c4',q,A,[q,`[${k**n}${pw(a,m*n)}${pw(b,i*n)}|${k}${pw(a,r)}${pw(b,s)}]`,show(A)],[
+    [M(A.e,n),`${k} 要做 ${n} 次方，唔係 ${k}×${n}。`],[M({[a]:m*n-r,[b]:s-i*n},k**(n-1)),`${b} 喺分母嘅指數大啲，剩低嘅要留喺分母。`],[M(A.e),`${k} 都要做 ${n} 次方，之後先約。`]])}
+};
+/* ---- math:end ---- */
+
+const LAW={
+ mul:['相乘','a^{m}×a^{n}=a^{m+n}','底數一樣，相乘就將指數加埋。',['a^2×a^3','(a·a)×(a·a·a)','a^5']],
+ div:['相除','[a^{m}|a^{n}]=a^{m−n}','底數一樣，相除就將指數相減。',['[a^5|a^2]','[a·a·a·a·a|a·a]','a^3']],
+ pow:['次方再次方','(a^{m})^{n}=a^{m×n}','次方外面再有次方，指數相乘。',['(a^2)^3','a^2×a^2×a^2','a^6']],
+ prod:['積嘅次方','(ab)^{n}=a^{n}b^{n}','括號入面每個因數都要做次方，數字都一樣。',['(3a)^2','3a×3a','9a^2']],
+ quot:['商嘅次方','([a|b])^{n}=[a^{n}|b^{n}]','分子同分母都要做次方。',['([a|b])^2','[a|b]×[a|b]','[a^2|b^2]']],
+ neg:['分母大啲','[a^{m}|a^{n}]=[1|a^{n−m}]','分母嘅指數大過分子，約完剩低喺分母。',['[a^2|a^5]','[a·a|a·a·a·a·a]','[1|a^3]']],
+ c1:['兩步題','(a^{m})^{n}×a^{p}','先做括號次方，再做乘或者除。',['(a^2)^3×a^4','a^6×a^4','a^10']],
+ c2:['兩步題：係數同兩個字母','(3a^2)^2','數字同每個字母分開做，做完再寫埋一齊。',['(3a^4)^2','3^2×a^{4×2}','9a^8']],
+ c3:['三步題','[(3x^5)^2|x^4]','先拆括號，再逐個字母約。',['[(3x^5)^2|x^4]','[9x^10|x^4]','9x^6']],
+ c4:['測驗程度','[(x^3y^4)^3|x^10y^5]','拆括號之後逐個字母睇：邊度指數大，剩低就喺邊度。',['[(x^3y^4)^3|x^10y^5]','[x^9y^12|x^10y^5]','[y^7|x]']]};
+const S=['mul','div','pow','prod','quot','neg'];
+const L=[[['mul'],8]];
+for(let i=1;i<6;i++)L.push([[S[i]],8],[S.slice(0,i+1),8]);
+L.push([['c1'],16],[['c2'],16],[['c3'],25],[['c4'],35],[['c1','c2','c3','c4'],25]);
+const isMix=l=>l[0].length>1;
+const name=i=>{const l=L[i];return i===15?'大混合：所有多步題':isMix(l)?`混合：頭 ${l[0].length} 條公式`:LAW[l[0][0]][0]};
+
+const op=c=>`<span class="o">${c}</span>`;
+const R=s=>{let o='',i=0;while(i<s.length){const c=s[i];
+  if(c==='['){const e=s.indexOf(']',i),[n,d]=s.slice(i+1,e).split('|');o+=`<span class="f"><span>${R(n)}</span><span>${R(d)}</span></span>`;i=e+1}
+  else if(c==='^'){let e=i+1,t;if(s[e]==='{'){e=s.indexOf('}',i);t=s.slice(i+2,e);e++}else{while(e<s.length&&/\d/.test(s[e]))e++;t=s.slice(i+1,e)}o+=`<sup>${R(t)}</sup>`;i=e}
+  else{o+=(c==='('&&s[i+1]==='[')||(c===')'&&s[i-1]===']')?`<span class="p">${c}</span>`:/[a-z]/.test(c)?`<i>${c}</i>`:/[×+−=]/.test(c)?op(c):c;i++}}return o};
+const math=(s,c='')=>`<span class="m ${c}">${R(s)}</span>`;
+const steps=a=>`<div class="steps">${a.filter(Boolean).map((s,i)=>`<div class="m">${i?op('='):''}${R(s)}</div>`).join('')}</div>`;
+
+const KEY='index-balloon-v1';
+let D={n:10,best:{},sk:{},all:false};
+try{D={...D,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+let V={v:'home'},t0=0,held=0,timer=0;
+const app=document.getElementById('app');
+const open=i=>D.all||i===0||(D.best[i-1]&&D.best[i-1].st>0);
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+const need=n=>Math.ceil(n*.9);
+const balloon='<path d="M60 4C27 4 6 28 6 58c0 32 30 56 41 74h26c11-18 41-42 41-74C114 28 93 4 60 4z" fill="#ffd02e"/><path d="M60 4C46 4 36 28 36 58c0 32 11 56 16 74h16c5-18 16-42 16-74C84 28 74 4 60 4z" fill="#fff"/><path d="M60 4c33 0 54 24 54 54 0 32-30 56-41 74h-9c22-30 38-88-4-128z" fill="#0a2350" opacity=".14"/><path d="M48 134l3 20M72 134l-3 20" stroke="#0a2350" stroke-width="2"/><path d="M46 153h28l-3 22a5 5 0 0 1-5 4H54a5 5 0 0 1-5-4z" fill="#d92f45"/><path d="M62 153h12l-3 22a5 5 0 0 1-5 4h-4z" fill="#0a2350" opacity=".2"/>';
+
+const home=()=>{const nx=L.findIndex((_,i)=>open(i)&&!(D.best[i]&&D.best[i].st));
+  const card=i=>{const b=D.best[i],o=open(i),l=L[i];return`<button class="lv ${i===nx?'next':''}" data-lv="${i}" ${o?'':'disabled'}><b>${i+1}</b><span>${isMix(l)?'':math(LAW[l[0][0]][1])}<small>${name(i)}</small></span><span class="st">${o?`<span class="stars" aria-label="${b?b.st:0} 粒星">${stars(b?b.st:0)}</span>${b?`${b.t.toFixed(1)} 秒`:i===nx?'開始':''}`:'未開'}</span></button>`};
+  const range=(a,b)=>Array.from({length:b-a},(_,k)=>card(a+k)).join('');
+  const st=S.concat('c1','c2','c3','c4').filter(k=>D.sk[k]);
+  app.innerHTML=`<header class="hero"><h1 id="ttl">指數升空</h1><p>撳啱答案，氣球就升。夠準又夠快，先開到下一關。</p>${nx<0?'':`<button class="go" data-lv="${nx}">玩第 ${nx+1} 關</button>`}
+  <svg viewBox="0 0 300 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="225" cy="70" r="120" fill="#2f7ff0"/><g transform="translate(70 24) scale(1.45)">${balloon}</g><path d="M10 300c0-20 30-26 42-12 12-26 56-22 62 4 24-8 40 4 40 20H10z" fill="#fff"/><path d="M200 262c2-14 22-18 31-8 9-18 40-14 44 4 15-4 27 3 27 14H200z" fill="#8cc7ff"/></g></svg></header>
+  <div class="row"><span id="nl">每關題數</span><div class="seg" role="group" aria-labelledby="nl">${[10,20].map(n=>`<button data-n="${n}" aria-pressed="${D.n===n}">${n} 題</button>`).join('')}</div></div>
+  <h2>一步題：逐條公式學，再混合</h2><div class="levels">${range(0,11)}</div>
+  <h2>多步題：一題用幾條公式</h2><div class="levels">${range(11,16)}</div>
+  ${st.length?`<h2>每類題嘅準確度</h2>${st.map(k=>{const[r,n]=D.sk[k],p=Math.round(r/n*100);return`<div class="stat"><span>${LAW[k][0]}</span><div class="bar"><i style="width:${p}%"></i></div><span>${p}%（${r}/${n}）</span></div>`}).join('')}`:''}`;
+  let taps=0;document.getElementById('ttl').onclick=()=>{if(++taps===5){D.all=!D.all;save();draw()}}};
+
+const intro=()=>{const l=L[V.i],mix=isMix(l);
+  app.innerHTML=`<div class="top"><button class="quiet" data-home>返回</button><span>第 ${V.i+1} 關</span></div><h2>${name(V.i)}</h2>
+  <div class="card">${l[0].map(k=>{const w=LAW[k];return`<div class="law">${mix?`<b>${w[0]}</b>`:''}<div class="big">${math(w[1])}</div><p>${w[2]}</p>${mix?'':steps(w[3])}</div>`}).join('')}</div>
+  <p style="margin-top:16px">過關：${D.n} 題最少啱 ${need(D.n)} 題，平均每題 ${l[1]} 秒內。</p><button class="go" data-start>開始</button>`};
+
+const start=i=>{const l=L[i],seen=new Set(),qs=[];let bag=[];
+  while(qs.length<D.n){if(!bag.length)bag=shuffle(l[0]);const k=bag.pop();let q,g=0;do q=G[k]();while(seen.has(q.q)&&g++<40);seen.add(q.q);qs.push(q)}
+  V={v:'play',i,qs,at:0,log:[],picked:-1};draw()};
+
+const play=()=>{clearTimeout(timer);const q=V.qs[V.at],n=V.qs.length,ok=V.log.filter(x=>x.ok).length,av=V.log.length?V.log.reduce((s,x)=>s+x.t,0)/V.log.length:0,done=V.picked>=0,c=done&&q.ch[V.picked];
+  app.innerHTML=`<div class="top"><button class="quiet" data-home>離開</button><span>第 ${V.at+1}／${n} 題</span><span>${V.log.length?`平均 ${av.toFixed(1)} 秒`:`目標 ${L[V.i][1]} 秒`}</span></div>
+  <div class="scene"><svg class="hill" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60V34Q90 0 190 32T400 22V60z" fill="#0b3f94"/><path d="M0 60V50Q120 26 240 48T400 42V60z" fill="#0a2350"/></svg><svg class="bal" style="bottom:${4+ok/n*42}%" viewBox="0 0 120 180" aria-hidden="true">${balloon}</svg><div class="q" id="q">${math(q.q)}</div></div>
+  <div class="ans">${q.ch.map((x,k)=>`<button data-a="${k}" ${done?'disabled':''} class="${!done?'':x.ok?'right':k===V.picked?'wrong':'dim'}">${math(x.s)}</button>`).join('')}</div>
+  <div aria-live="polite">${done&&!c.ok?`<div class="card" id="fb"><h2>你揀咗 ${math(c.s)}</h2><p>${c.why}</p>${steps(q.steps)}<button class="go" data-next>下一題</button></div>`:''}</div>`;
+  const box=document.getElementById('q'),m=box.firstChild;if(m.offsetWidth>box.clientWidth)m.style.fontSize=Math.floor(parseFloat(getComputedStyle(box).fontSize)*box.clientWidth/m.offsetWidth)+'px';
+  if(!done){t0=performance.now();held=0}
+  else if(c.ok)timer=setTimeout(next,550);
+  else document.getElementById('fb').scrollIntoView({block:'nearest'})};
+const answer=k=>{if(V.v!=='play'||V.picked>=0)return;const q=V.qs[V.at],x=q.ch[k];if(!x)return;
+  V.log.push({ok:!!x.ok,t:(performance.now()-t0-held)/1000,k});V.picked=k;
+  const s=D.sk[q.skill]||[0,0];D.sk[q.skill]=[s[0]+(x.ok?1:0),s[1]+1];save();draw()};
+const next=()=>{clearTimeout(timer);if(V.v!=='play'||V.picked<0)return;V.picked=-1;
+  if(++V.at<V.qs.length)return draw();
+  const n=V.qs.length,ok=V.log.filter(x=>x.ok).length,t=V.log.reduce((s,x)=>s+x.t,0)/n,T=L[V.i][1];
+  const st=ok<need(n)||t>T?0:ok===n&&t<=T/2?3:ok===n||t<=T*.7?2:1,b=D.best[V.i];
+  if(!b||st>b.st||(st===b.st&&t<b.t&&st))D.best[V.i]={st,t,ok,n};save();
+  V={...V,v:'end',ok,t,st};draw();scrollTo(0,0)};
+
+const end=()=>{const{ok,t,st,i}=V,n=V.qs.length,T=L[i][1],bad=V.log.map((x,k)=>x.ok?0:{q:V.qs[k],c:V.qs[k].ch[x.k]}).filter(Boolean);
+  const msg=st===3?'全對，仲好快。':st===2?'過關。再準啲、快啲就有三粒星。':st===1?'過關。':ok<need(n)?(t>T?'未過關：先求準，之後再快。':'夠快，但未夠準。'):'夠準，差少少速度。';
+  app.innerHTML=`<div class="top"><button class="quiet" data-home>返回</button><span>第 ${i+1} 關：${name(i)}</span></div><div class="bigstars" aria-label="${st} 粒星">${stars(st)}</div><h2 style="margin-top:6px">${msg}</h2>
+  <div class="res"><div><b>${ok}／${n}</b>要 ${need(n)} 題或以上</div><div><b>${t.toFixed(1)} 秒</b>平均每題，要 ${T} 秒內</div></div>
+  <div class="row">${st&&i<15?`<button class="go" data-lv="${i+1}">下一關</button>`:''}<button class="${st&&i<15?'quiet':'go'}" data-again>再玩一次</button></div>
+  ${bad.length?`<h2>錯咗嘅題目</h2>${bad.map(x=>`<div class="card"><p>你揀咗 ${math(x.c.s)}。${x.c.why}</p>${steps(x.q.steps)}</div>`).join('')}`:''}`};
+
+const draw=()=>({home,intro,play,end})[V.v]();
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('home'in d){clearTimeout(timer);V={v:'home'};draw();scrollTo(0,0)}
+  else if('lv'in d){V={v:'intro',i:+d.lv};draw();scrollTo(0,0)}
+  else if('n'in d){D.n=+d.n;save();draw()}
+  else if('start'in d||'again'in d){start(V.i);scrollTo(0,0)}
+  else if('a'in d)answer(+d.a);
+  else if('next'in d){next();scrollTo(0,0)}});
+addEventListener('keydown',e=>{if(e.repeat||V.v!=='play')return;if(/^[1-4]$/.test(e.key))answer(e.key-1)});
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=performance.now();else if(hid){if(hid>t0)held+=performance.now()-hid;hid=0}});
+const boot=d=>{if(d&&d.V&&d.V.v)V=d.V;draw()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({V}));
+hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script>
+</body>
+</html>
