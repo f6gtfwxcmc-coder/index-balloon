@@ -35,7 +35,9 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .fm{display:block;font-size:17px}
 .fm .m{display:inline!important}
 .hero{position:relative;min-height:290px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding-right:42%}
-.hero svg{position:absolute;right:-16px;top:0;width:46%;height:100%;overflow:visible}
+.hero svg{position:absolute;right:-16px;top:50%;width:min(46%,264px);height:290px;transform:translateY(-50%);overflow:visible}
+.hero p{text-wrap:balance}
+.levels{position:relative;z-index:1}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .seg{display:flex;background:var(--deep);border-radius:12px;padding:4px}
 .seg button{background:none;padding:6px 16px;border-radius:9px}
