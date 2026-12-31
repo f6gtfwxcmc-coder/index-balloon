@@ -676,7 +676,6 @@ const LAW={
  l4:["以已知對數表示","In terms of given logarithms","$log 12=2log 2+log 3$",0],
  la:["對數與絕對值","Logarithms and absolute values","$log x^2=2log ∣x∣$",0],
  l6:["指數方程與對數方程","Exponential and logarithmic equations",0,0],
- dl:["對數與直線圖像","Logarithms and linear graphs","$y=ab^{x}$ ⟺ $log y=log a+x log b$",0],
  coef:["係數","Coefficients",0,0],
  info:["項數、常數項與次數","Terms, constant terms and degrees",0,0],
  like:["同類項","Like terms",0,0],
@@ -709,10 +708,10 @@ IL.push([['c1'],16],[['c2'],16],[['c3'],25],[['c4'],35],[['c1','c2','c3','c4'],2
  [['n0'],10,0,1],[['n1'],14],[['n0','n1'],12,'混合：零指數同負指數'],[['d1'],40],[['d2'],35],[['d1','d2'],38,'混合：卷一格式同係數題'],[['d3'],40],[['d4'],30],[['d3','d4'],35,'混合：同底同埋同指數'],[['d1','d2','d3','d4'],38,'DSE 大混合'],
  [['rt'],14,0,1],[['rv'],15],[['rt','rv'],15,'混合：根號同分數指數'],[['rx'],35],[['sd'],22],[['rt','rv','rx','sd'],22,'混合：根號基本功'],
  [['ev'],12,0,1],[['sr'],14],[['ev','sr'],13,'混合：單數定雙數'],[['sg'],16],[['ev','sr','sg'],15,'大混合：次方根同絕對值'],
- [['l0'],12,0,1],[['l1'],15],[['l0','l1'],14,'混合：意思同公式'],[['l2'],22],[['l3'],22],[['l2','l3'],22,'混合：計數值同換底'],[['l4'],28],[['la'],16],[['l6'],30],[['dl'],60],[['l1','l2','l3','l4','la','l6','dl'],32,'log 大混合']);
+ [['l0'],12,0,1],[['l1'],15],[['l0','l1'],14,'混合：意思同公式'],[['l2'],22],[['l3'],22],[['l2','l3'],22,'混合：計數值同換底'],[['l4'],28],[['la'],16],[['l6'],30],[['l1','l2','l3','l4','la','l6'],26,'log 大混合']);
 const GAMES=[
  {id:'index',name:['指數與根式','Indices and surds'],key:'index-balloon-v1',L:IL.slice(0,37),sec:[[["指數定律","Laws of indices"],0,11],[["指數定律：多步運算","Laws of indices: multi-step"],11,16],[["負指數與 DSE 題型","Negative indices and DSE types"],16,26],[["根式與分數指數","Radicals and rational indices"],26,32],[["方根與絕對值","Roots and absolute values"],32,37]]},
- {id:'log',name:['對數','Logarithms'],key:'balloon-log-v1',L:IL.slice(37),sec:[[["定義與性質","Definition and properties"],0,3],[["求值與換底","Values and change of base"],3,6],[["DSE 題型","DSE types"],6,11]]},
+ {id:'log',name:['對數','Logarithms'],key:'balloon-log-v1',L:IL.slice(37),sec:[[["定義與性質","Definition and properties"],0,3],[["求值與換底","Values and change of base"],3,6],[["DSE 題型","DSE types"],6,10]]},
  {id:'poly',name:['多項式','Polynomials'],key:'balloon-poly-v1',L:[[['coef'],9],[['info'],10],[['coef','info'],9,'混合：係數、項數、常數項、次數'],[['like'],10],[['coll'],16],[['like','coll'],14,'混合：同類項'],[['dist'],16],[['sub'],25],[['coll','dist','sub'],20,'混合：合併、乘括號、加減'],[['bin'],28],[['tri'],50],[['coef','info','coll','dist','sub','bin','tri'],28,'大混合']],sec:[[["基本概念","Basic concepts"],0,3],[["加法與減法","Addition and subtraction"],3,9],[["展開","Expansion"],9,12]]},
  {id:'line',name:['直線圖像','Graphs of straight lines'],key:'balloon-line-v1',L:[[['mc'],8],[['int'],14],[['slope'],14],[['int','slope'],14,'混合：截距同斜率'],[['ab'],14],[['xab'],16],[['mc','ab','xab'],14,'混合：睇圖定正負'],[['size'],18],[['two'],25],[['ab','xab','size','two'],20,'混合：正負同大細'],[['dsl'],45],[['ab','xab','size','two','dsl'],32,'大混合']],sec:[[["截距與斜率","Intercepts and slope"],0,4],[["係數的正負","Signs of coefficients"],4,7],[["係數的大小與 DSE 題型","Sizes of coefficients and DSE types"],7,12]]},
  {id:'data',name:['數據的變換','Changing data'],key:'balloon-data-v1',L:[[['add'],10],[['tim'],10],[['add','tim'],10,'混合：加同乘'],[['vari'],10],[['add','tim','vari'],10,'混合：連方差'],[['lina'],14],[['negk'],15],[['lina','negk'],15,'混合：又乘又加、用常數減'],[['sdv'],20],[['shift'],30],[['ins'],14],[['sdv','shift','ins'],22,'混合：互換、字母、加入平均數'],[['dsd'],45],[['lina','negk','sdv','shift','ins','dsd'],25,'大混合']],sec:[[["加法與乘法","Addition and multiplication"],0,5],[["先乘後加","Multiplying then adding"],5,8],[["DSE 題型","DSE types"],8,14]]}];
@@ -751,10 +750,12 @@ const graph=(g,dark)=>{const f=v=>100+v*88,y=v=>100-v*88,C=dark?'#0a2350':'#fff'
 const body=(q,dark)=>`${q.ask?`<div class="ask">${T(ask(q))}</div>`:''}${q.q?`<div class="big1">${math(loc(q.q)).replace(/，|, /g,'$&<wbr>').replace(/\)([−+]?<span class="o">[−+]<\/span>)?\(/g,(m,a)=>`)<wbr>${a||''}(`)}</div>`:''}${q.g?graph(q.g,dark):''}${q.st?`<div class="st3">${q.st.map((s,i)=>`<span>${RN[i]}. ${math(s)}</span>`).join('')}</div>`:''}`;
 
 /* ---- 遊戲 ---- */
+/* 對數第 10 關（直線圖像）拎走咗：總測驗由第 11 關變第 10 關 */
+const v2=d=>{if(d.v!==2){d.v=2;delete d.best[9];if(d.best[10])d.best[9]=d.best[10];delete d.best[10];delete d.sk.dl}return d};
 const load=g=>{const d={n:10,best:{},sk:{},all:false};try{const z=localStorage.getItem(g.key);
   /* 對數以前係指數第 38–48 關：第一次開就搬成績過嚟 */
-  if(!z&&g.id==='log'){const o=JSON.parse(localStorage.getItem('index-balloon-v1')||'{}');for(const i in o.best||{})if(i>36)d.best[i-37]=o.best[i];for(const k of new Set(g.L.flatMap(l=>l[0])))if(o.sk&&o.sk[k])d.sk[k]=o.sk[k];d.n=o.n||10;return d}
-  return{...d,...JSON.parse(z||'{}')}}catch{return d}};
+  if(!z&&g.id==='log'){const o=JSON.parse(localStorage.getItem('index-balloon-v1')||'{}');for(const i in o.best||{})if(i>36)d.best[i-37]=o.best[i];for(const k of new Set(g.L.flatMap(l=>l[0])))if(o.sk&&o.sk[k])d.sk[k]=o.sk[k];d.n=o.n||10;return v2(d)}
+  const o={...d,...JSON.parse(z||'{}')};return g.id==='log'?v2(o):o}catch{return d}};
 let gm=null,L=[],D={},V={v:'menu'},t0=0,held=0,hid=0,timer=0;
 const save=()=>{try{localStorage.setItem(gm.key,JSON.stringify(D))}catch{}};
 const app=document.getElementById('app');
