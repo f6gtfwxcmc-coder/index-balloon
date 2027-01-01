@@ -69,6 +69,17 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .ex .steps{align-self:stretch;text-align:left}
 .steps .tx{font-size:17px}
 .ans .tx{font-size:20px;font-weight:500}
+.bc{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.2;margin:0 .1em}
+.bc>svg{width:100%;height:.42em;overflow:visible;margin:.06em 0}
+.bc>small{font-size:.62em;line-height:1.15}
+.bc.up{display:inline-block;vertical-align:baseline;text-align:center}
+.bc.up>*{display:block}
+.bc.up>.hi{padding-top:.22em}
+/* 題目圖形 */
+.shp{display:inline-block;width:.86em;height:.86em;vertical-align:-.1em;fill:currentColor;margin:0 .04em}
+.m sub .shp,.m sup .shp{width:1em;height:1em}
+.bc:not(.up){vertical-align:baseline}
+.ans .sel{outline:4px solid #ffd02e;outline-offset:-4px}
 .ans.one{grid-template-columns:minmax(0,1fr)}
 .ans.one button{min-height:60px;font-size:26px}
 .ans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -479,6 +490,10 @@ const FN=(skill,o)=>F(skill,{...o,a:[o.a,numv(o.a)],w:o.w.filter(Boolean).map(([
 const near=(k,l=[1,-1,2,-2])=>l.map(d=>[neg(k+d),'計錯數。']);
 const ODDW='單數次方根保留正負，唔使加絕對值。',EVW='雙數次方根唔可以係負數，所以要加絕對值。';
 
+/* 四個選擇＝答案、錯嘅數，各有正負：一定要分清正負；錯嘅數一半機會大過答案，一半細過 */
+const PM=(skill,q,ask,a,lo,hi)=>{const A=a.replace('−',''),ok=x=>x&&x!==A,L=lo.filter(ok),H=hi.filter(ok),w=pick(!L.length?H:!H.length?L:Math.random()<.5?L:H),y='數值或指數錯誤。';
+  return{skill,q,ask,g:null,st:null,t:null,ans:a,steps:[a],ch:shuffle([{s:a,ok:1},{s:opp(a),why:'正負號錯誤。'},{s:w,why:y},{s:'−'+w,why:y}])}};
+
 Object.assign(G,{
 /* --- 根號 --- */
 rt(){const x=RX(),t=rnd(1,4),ask=`寫做 $${x}$ 嘅一個次方（$${x}>0$）`,[n,m]=until(()=>[rnd(2,5),rnd(1,7)],([n,m])=>gcd(n,m)===1),I=m===1?x:`${x}^${m}`;
@@ -536,27 +551,39 @@ sg(){const x=RX(),a=rnd(1,9),k=rnd(0,3),pl=k>1,E=pl?`${x}+${a}`:`${x}−${a}`,o=
   const why=i=>(i>1)!==pl?`括號入面係 $${E}$，抄錯咗。`:odd?`開 ${n} 次方係單數，直接開，唔使理 $${E}$ 係正定負。`:less?`$${c}$ 即係 $${E}$ 係負數；雙數次方根唔可以係負數，要變號。`:`$${c}$ 即係 $${E}$ 係正數，唔使變號。`;
   return F('sg',{q,ask:`化簡（$${c}$）`,a:o[k],w:o.map((s,i)=>i===k?null:[s,why(i)]),steps:[q,!odd&&`∣${E}∣`,!odd&&`因為 $${c}$，所以 $${E}${less?'<':'>'}0$`,odd&&'單數次方根，直接開',`$${o[k]}$`],t:{dom:[less?-1:1,pl?-a:a]}})},
 
+/* --- 負數的次方 --- */
+pn(){const t=rnd(1,5);
+  if(t===1){const n=pick([rnd(5,60),rnd(61,200),rnd(2020,2030)]),k=rnd(0,2),q=k===0?`(−1)^{${n}}`:k===1?`−1^{${n}}`:`−(−1)^{${n}}`,v=k===1?-1:(n%2?-1:1)*(k?-1:1);
+    return PM('pn',q,'計出數值',neg(v),[],[String(n)])}
+  const[b,n]=pick([[2,2],[2,3],[2,4],[2,5],[2,6],[3,2],[3,3],[3,4],[4,2],[4,3],[5,2],[5,3],[6,2],[7,2],[8,2],[9,2],[10,2],[10,3],[10,4]]),k=t<4?0:t===4?1:2,q=k===0?`(−${b})^${n}`:k===1?`−${b}^${n}`:`−(−${b})^${n}`,V=b**n,v=k===1?-V:(n%2?-V:V)*(k?-1:1);
+  return PM('pn',q,'計出數值',neg(v),[b*n,b*n,b**(n-1)].filter(x=>x<V).map(String),[b**(n+1),b**n+b,(b+1)**n].map(String))},
+pa(){const x=RX(),t=rnd(1,4),P=m=>m===1?x:`${x}^${m}`,S=(c,e)=>`${c===1?'':c===-1?'−':neg(c)}${P(e)}`;
+  if(t===4){const[m,n]=until(()=>[rnd(1,6),rnd(1,6)],([m,n])=>m!==n&&m+n>3),B=e=>e===1?`(−${x})`:`(−${x})^${e}`,e=m+n;
+    return PM('pa',`${B(m)}×${B(n)}`,'化簡',S(e%2?-1:1,e),[S(1,e-1),m*n<e&&m*n>1&&S(1,m*n),Math.abs(m-n)>1&&S(1,Math.abs(m-n))],[S(1,e+1),m*n>e&&S(1,m*n),m*n>e&&S(1,m*n)])}
+  const k=t===1?1:rnd(2,5),n=k>3?rnd(2,3):rnd(2,4),m=t===1&&Math.random()<.4?1:rnd(2,5),o=t===3,g=(n%2?-1:1)*(o?-1:1),K=k**n,e=m*n;
+  return PM('pa',`${o?'−':''}(−${k===1?'':k}${P(m)})^${n}`,'化簡',S(g*K,e),[m+n<e&&S(K,m+n),S(K,e-1),k>1&&k*n<K&&S(k*n,e),k>1&&S(k,e)],[m+n>e&&S(K,m+n),S(K,e+1),S(K,m*(n+1)),k>1&&S(K*k,e),k>1&&S((k+1)**n,e)])},
+
 /* --- log --- */
-l0(){const t=rnd(1,5);
+l0(T){const t=T||rnd(1,5);
   if(t===5){const[b,k]=until(()=>[rnd(2,9),rnd(2,5)],([b,k])=>b!==k&&b**k!==16&&b**k<1100),N=b**k,W=(b,N,k)=>`${LG(b)}${N}=${k}`;
-    if(Math.random()<.5)return F('l0',{q:`${b}^${k}=${N}`,ask:'寫做 log',a:W(b,N,k),steps:[`$${b}$ 嘅 $${k}$ 次方係 $${N}$`,`$${W(b,N,k)}$`],w:[[W(k,N,b),'底數同答案調轉咗。'],[W(b,k,N),'log 出嚟嘅係指數。'],[W(N,b,k),'底數要跟返次方嗰個底數。'],[W(k,b,N),'log 嘅底係次方嘅底，出嚟嘅係指數。'],[W(N,k,b),'log 嘅底係次方嘅底，出嚟嘅係指數。']]});
-    const P=(b,k,N)=>`${b}^{${k}}=${N}`.replace(/\{(\d+)\}/,'$1');return F('l0',{q:W(b,N,k),ask:'寫做次方',a:P(b,k,N),steps:[`$${W(b,N,k)}$ 即係 $${b}$ 嘅 $${k}$ 次方係 $${N}$`,`$${P(b,k,N)}$`],w:[[P(k,b,N),'底數同指數調轉咗。'],[P(b,N,k),'log 出嚟嘅係指數。'],[P(N,k,b),'log 嘅底先係次方嘅底。'],[P(k,N,b),'log 嘅底係次方嘅底，出嚟嘅係指數。'],[P(N,b,k),'log 嘅底係次方嘅底，出嚟嘅係指數。']]})}
+    if(Math.random()<.5)return F('l0',{q:`${N}=${b}^${k}`,ask:'寫做 log',a:W(b,N,k),steps:[`$${b}$ 嘅 $${k}$ 次方係 $${N}$`,`$${W(b,N,k)}$`],w:[[W(k,N,b),'底數同答案調轉咗。'],[W(b,k,N),'log 出嚟嘅係指數。'],[W(N,b,k),'底數要跟返次方嗰個底數。'],[W(k,b,N),'log 嘅底係次方嘅底，出嚟嘅係指數。'],[W(N,k,b),'log 嘅底係次方嘅底，出嚟嘅係指數。']]});
+    const P=(b,k,N)=>`${N}=${b}^{${k}}`.replace(/\{(\d+)\}/,'$1');return F('l0',{q:W(b,N,k),ask:'寫做次方',a:P(b,k,N),steps:[`$${W(b,N,k)}$ 即係 $${b}$ 嘅 $${k}$ 次方係 $${N}$`,`$${P(b,k,N)}$`],w:[[P(k,b,N),'底數同指數調轉咗。'],[P(b,N,k),'log 出嚟嘅係指數。'],[P(N,k,b),'log 嘅底先係次方嘅底。'],[P(k,N,b),'log 嘅底係次方嘅底，出嚟嘅係指數。'],[P(N,b,k),'log 嘅底係次方嘅底，出嚟嘅係指數。']]})}
   const b=pick([2,2,3,3,4,5,6,7,10,10]),k=t===1?pick([0,1]):t===2?until(()=>rnd(2,6),k=>b**k<=100000&&(b===10||b**k<1100)):t===3?-until(()=>rnd(1,5),k=>(b===10?k<5:b**k<700)):0;
   if(t===4){const n=pick([2,2,3]),p=pick([2,3,5]),B=p**n,s=pick([0,1]),A=fs(s?-1:1,n),q=`${LG(B)}${s?`[1|${p}]`:p}`;return FN('l0',{q,ask:'計出數值',a:A,steps:[`$${B}^{[1|${n}]}=${p}$`+(s?`，倒數就係負指數`:''),`$${q}=${A}$`],w:[[neg(s?-n:n),`調轉咗：問嘅係 ${B} 嘅幾多次方。`],[fs(s?1:-1,n),'正負號錯咗。'],[neg(s?n:-n),`調轉咗：問嘅係 ${B} 嘅幾多次方，正負號亦錯。`],[fs(s?-p:p,B),'log 唔係將兩個數相除。'],[fs(s?-1:1,n+1),'計錯數。'],[fs(s?1:-1,n+1),'計錯數。']]})}
   const N=b**Math.abs(k),q=LG(b)+(k<0?(b===10&&Math.random()<.6?(1/N).toFixed(-k):`[1|${N}]`):N);
   return FN('l0',{q,ask:'計出數值',a:neg(k),steps:[k?`$${pz(String(b),k)}$ 就係 log 入面個數`:`$${b}^0=1$`,`$${q}=${neg(k)}$`],w:[k&&[neg(-k),'正負號錯咗：細過 1 嘅數，log 先係負數。'],k>1&&[neg(N/b),'log 唔係將兩個數相除。'],k>1&&[fs(1,k),'調轉咗。'],k===0&&[b,`$${b}^0=1$，所以係 0。`],k===0&&[1,`$${b}^0=1$，所以係 0。`],k===1&&[0,`$${b}$ 嘅 1 次方就係 ${b}，所以係 1。`],k===1&&[b,'問嘅係指數，唔係底數。'],k<-1&&[fs(-1,-k),'調轉咗。'],...near(k)]})},
-l1(){const[x,y]=pick(['xy','ab','mn']).split(''),b=pick([10,10,2,3,5]),l=LG(b),t=rnd(1,4),[m,n]=t===1?[1,1]:t===2?[1,-1]:t===3?[rnd(2,6),0]:until(()=>[rnd(1,4),sgn()*rnd(1,4)],([m,n])=>m+Math.abs(n)>2),kk=c=>c===1?'':c,q=n?`${kk(m)}${l}${x}${n<0?'−':'+'}${kk(Math.abs(n))}${l}${y}`:`${m}${l}${x}`;
+l1(T){const[x,y]=pick(['xy','ab','mn','kp']).split(''),b=pick([10,10,2,3,5]),l=LG(b),t=T||rnd(1,4),[m,n]=t===1?[1,1]:t===2?[1,-1]:t===3?[rnd(2,6),0]:until(()=>[rnd(1,4),sgn()*rnd(1,4)],([m,n])=>m+Math.abs(n)>2),kk=c=>c===1?'':c,q=n?`${kk(m)}${l}${x}${n<0?'−':'+'}${kk(Math.abs(n))}${l}${y}`:`${m}${l}${x}`;
   const S=([e,f])=>l+show(M(Object.fromEntries([[x,e],[y,f]].filter(z=>z[1])))),A=Math.abs(n),pp=(v,e)=>e===1?v:`${v}^${e}`;
   return VQ('l1',{q,ask:'寫做一個 log（字母全部大過 0）',v:[m,n],str:S,ok:([e,f])=>(e>0||f>0)&&(n?f:!f),lab:i=>`$${i?y:x}$ 嘅指數`,neg:n?[1]:[],steps:[q,(m>1&&n||A>1)&&`${l}${pp(x,m)}${n<0?'−':'+'}${l}${pp(y,A)}`,S([m,n])],
     extra:n?[[`${l}(${pp(x,m)}${n<0?'−':'+'}${pp(y,A)})`,n<0?'log 相減，入面係相除，唔係相減。':'log 相加，入面係相乘，唔係相加。'],n<0?[`[${l}${pp(x,m)}|${l}${pp(y,A)}]`,'log 相減，係入面嘅數相除，唔係兩個 log 相除。']:[`${l}${pp(x,m)}×${l}${pp(y,A)}`,'log 相加，係入面嘅數相乘，唔係兩個 log 相乘。']]:[[`${l}${m}${x}`,'前面個數搬入去係做指數，唔係相乘。'],[`${l}(${x}+${m})`,'前面個數搬入去係做指數，唔係相加。'],[`${l}[${x}|${m}]`,'前面個數搬入去係做指數，唔係相除。'],[`(${l}${x})^${m}`,'係 log 入面做次方，唔係成個 log 做次方。']],
     w:[A>1&&[[m,Math.sign(n)],`前面嘅 ${A} 要變做 $${y}$ 嘅指數。`],m>1&&n&&[[1,n],`前面嘅 ${m} 要變做 $${x}$ 嘅指數。`]]})},
-l2(){const t=rnd(1,4);let b,k,q,ex,U;
+l2(T){const t=T||rnd(1,4);let b,k,q,ex,U;
   if(t===1){b=pick([6,10,6,10,14,15]);k=b>10?2:rnd(2,3);const N=b**k,A=pick(Array.from({length:N-2},(_,i)=>i+2).filter(d=>N%d===0&&d!==N&&!pows(b).includes(d)));U=N;q=`${LG(b)}${A}+${LG(b)}${N/A}`;ex=`${LG(b)}(${A}×${N/A})`}
   else if(t===2){b=pick([2,3,4,5,6,10]);k=rnd(2,b<4?4:b===10?3:2);const u=until(()=>rnd(2,9),u=>!pows(b).includes(u)&&u%b);U=b**k;q=`${LG(b)}${U*u}−${LG(b)}${u}`;ex=`${LG(b)}[${U*u}|${u}]`}
   else if(t===3){[b,k,U]=[10,2,0];const[B,p,e,A,K]=pick([[10,5,2,4,2],[10,2,2,25,2],[10,5,3,8,3],[10,2,3,125,3],[6,2,2,9,2],[6,3,2,4,2],[6,2,3,27,3],[6,3,3,8,3],[15,3,2,25,2],[14,2,2,49,2],[10,5,2,40,3],[10,2,2,250,3],[6,3,2,24,3],[6,2,2,54,3],[12,2,2,36,2],[12,3,2,16,2]]);b=B;k=K;U=B**K;q=`${e}${LG(b)}${p}+${LG(b)}${A}`;ex=`${LG(b)}(${p}^${e}×${A})`}
   else{b=pick([2,3,5,10]);k=rnd(1,b<4?3:2);const p=until(()=>rnd(2,5),p=>p%b&&gcd(p,b)===1);U=b**k;q=`${LG(b)}${U*p*p}−2${LG(b)}${p}`;ex=`${LG(b)}[${U*p*p}|${p}^2]`}
   return FN('l2',{q,ask:'計出數值',a:String(k),steps:[q,ex,`${LG(b)}${U}`,String(k)],w:[[U,`${U} 係 log 入面嘅數，仲要問佢係 ${b} 嘅幾多次方。`],[neg(-k),'正負號錯咗。'],k>1&&[fs(1,k),'調轉咗。'],k>1&&[U/b,`${U} 係 ${b} 嘅幾多次方？唔係除以 ${b}。`],[0,'log 1 先係 0。'],...near(k)]})},
-l3(){const t=rnd(1,4);
+l3(T){const t=T||rnd(1,4);
   if(t===1){const[p,i,j]=until(()=>[pick([2,2,3,5]),rnd(2,5),rnd(2,6)],([p,i,j])=>gcd(i,j)===1&&p**i<130&&p**j<260),s=Math.random()<.35?-1:1,q=`${LG(p**i)}${s<0?`[1|${p**j}]`:p**j}`,A=fs(s*j,i);
     return FN('l3',{q,ask:'計出數值',a:A,steps:[q,`[${LG(p)}${p**j}|${LG(p)}${p**i}]`.replace(/^/,s<0?'−':''),A],w:[[fs(s*i,j),'換底之後調轉咗：底數嗰個 log 喺分母。'],[fs(-s*j,i),'正負號錯咗。'],[fs(-s*i,j),'換底之後調轉咗，正負號亦錯。'],[neg(s*(j-i)),'係兩個 log 相除，唔係指數相減。'],[neg(s*i*j),'係兩個 log 相除，唔係相乘。'],[fs(s*(j+1),i),'計錯數。'],[fs(s*(j-1),i),'計錯數。'],[fs(s*p**j,p**i),'log 唔係將兩個數相除。']]})}
   if(t===2){const p=pick([2,3,5]),i=rnd(2,p===2?5:p===3?4:3),up=Math.random()<.5,B=p**i,D=up?`${LG(B)}x`:`${LG(p)}x`,W=up?`${LG(p)}x`:`${LG(B)}x`,A=up?`${i}a`:`[a|${i}]`;
@@ -565,16 +592,16 @@ l3(){const t=rnd(1,4);
     return F('l3',{q,ask:`設 $${D}=a$（$b>1$），用 $a$ 表示`,a:A,steps:[`$${L}=[1|${D}]=[1|a]$`,n>1&&`$${q}=${A}$`],w:[[`−${n===1?'':n}a`,'底數同入面個數調轉，係倒數，唔係變負。'],[`${n===1?'':n}a`,'底數同入面個數調轉咗，log 會變倒數。'],[`[a|${n===1?c:n}]`,'$a$ 要去分母。'],[`−[${n}|a]`,'係倒數，唔使加負號。'],[`${n}−a`,'係倒數，唔係相減。'],[`[${n+1}|a]`,'計錯數。'],[`[${c}|a]`,`${c} 已經喺 $a$ 入面，唔使再寫。`]],t:{a:D,want:q,pos:1}})}
   const[p,r,j]=until(()=>[pick([2,3,5]),rnd(2,7),rnd(2,4)],([p,r,j])=>gcd(p,r)===1&&p**j<130),q=`${LG(p)}${r}×${LG(r)}${p**j}`;
   return FN('l3',{q,ask:'計出數值',a:String(j),steps:[q,`[log ${r}|log ${p}]×[log ${p**j}|log ${r}]`,`[log ${p**j}|log ${p}]`,String(j)],w:[[fs(1,j),`調轉咗：約完剩 $[log ${p**j}|log ${p}]$，底數嗰個 log 喺分母。`],[p**j,`仲要計 $${LG(p)}${p**j}$。`],[r,`$log ${r}$ 會約走。`],[neg(-j),'正負號錯咗。'],[p**(j-1),'log 唔係將兩個數相除。'],...near(j)]})},
-l4(){const five=Math.random()<.35,ask=five?'設 $log 2=a$，用 $a$ 表示':'設 $log 2=a$，$log 3=b$，用 $a$、$b$ 表示',neg5=0;
+l4(T){const five=T?T===2:Math.random()<.35,ask=five?'設 $log 2=a$，用 $a$ 表示':'設 $log 2=a$，$log 3=b$，用 $a$、$b$ 表示',neg5=0;
   const S=v=>{const l=[[v[0],'a'],[v[1],'b'],[v[2],'']].filter(z=>z[0]).sort((p,q)=>(q[0]>0)-(p[0]>0));return l.map(([c,x],i)=>(c<0?'−':i?'+':'')+(x&&Math.abs(c)===1?'':Math.abs(c))+x).join('')};
   let N,v,w,st;
-  if(five){const[i,j]=until(()=>[rnd(0,3),rnd(1,3)],([i,j])=>i!==j&&2**i*5**j<600);v=[i-j,0,j];N=String(2**i*5**j);st=`${i?(i>1?i:'')+'log 2+':''}${j>1?j:''}log 5`;w=[[[i+j,0,0],'$log 5=log [10|2]=1−a$，唔係 $a$。'],[[i+j,0,j],'$log 5=1−a$，前面係減。'],[[i-j,0,-j],'常數項應該係正：每個 $log 5$ 有一個 +1。'],[[i-j,0,j+1],'$log 10=1$，數清楚有幾多個。'],[[i-1,0,j],j>1?`${j} 個 $log 5$，$a$ 都要乘 ${j}。`:'計錯數。']]}
+  if(five){const[i,j]=until(()=>[rnd(0,4),rnd(1,3)],([i,j])=>i!==j&&2**i*5**j<600);v=[i-j,0,j];N=String(2**i*5**j);st=`${i?(i>1?i:'')+'log 2+':''}${j>1?j:''}log 5`;w=[[[i+j,0,0],'$log 5=log [10|2]=1−a$，唔係 $a$。'],[[i+j,0,j],'$log 5=1−a$，前面係減。'],[[i-j,0,-j],'常數項應該係正：每個 $log 5$ 有一個 +1。'],[[i-j,0,j+1],'$log 10=1$，數清楚有幾多個。'],[[i-1,0,j],j>1?`${j} 個 $log 5$，$a$ 都要乘 ${j}。`:'計錯數。']]}
   else{const[i,j]=until(()=>[sgn()*rnd(1,4),sgn()*rnd(1,3)],([i,j])=>i>0||j>0),u=(i>0?2**i:1)*(j>0?3**j:1),d=(i<0?2**-i:1)*(j<0?3**-j:1);v=[i,j,0];N=d>1?`[${u}|${d}]`:String(u);const c=(k,n)=>`${Math.abs(k)>1?Math.abs(k):''}log ${n}`;st=i>0?`${c(i,2)}${j>0?'+':'−'}${c(j,3)}`:`${c(j,3)}−${c(i,2)}`;w=[Math.abs(i)!==Math.abs(j)&&[[Math.sign(i)*Math.abs(j),Math.sign(j)*Math.abs(i),0],'$a$ 同 $b$ 嘅係數調轉咗。'],Math.abs(i)>1&&[[Math.sign(i),j,0],`2 出現咗 ${Math.abs(i)} 次，$a$ 要乘 ${Math.abs(i)}。`],Math.abs(j)>1&&[[i,Math.sign(j),0],`3 出現咗 ${Math.abs(j)} 次，$b$ 要乘 ${Math.abs(j)}。`]]}
   return VQ('l4',{q:'log '+N,ask,v,str:S,ok:x=>x.some(z=>z),lab:i=>['$a$ 嘅係數','$b$ 嘅係數','常數'][i],split:i=>`${['$a$ 嘅係數','$b$ 嘅係數','常數'][i]}應該係 $${neg(v[i])}$。`,neg:five?[0]:[0,1],mut:five?[0,2]:[0,1],steps:['log '+N,st,five&&N!=='5'&&`${v[0]+v[2]?(v[0]+v[2]>1?v[0]+v[2]:'')+'a+':''}${v[2]>1?v[2]:''}(1−a)`,S(v)].filter((s,i,a)=>s&&s!==a[i-1]),w,t:{a:'log 2',b:'log 3',want:'log '+N}})},
 /* log x^雙數，x<0 */
 la(){const x=RX(),n=pick([2,2,4,6]),k=rnd(0,3),lt=k%2,inv=k>1,o=[`${n}log ${x}`,`${n}log (−${x})`,`−${n}log ${x}`,`−${n}log (−${x})`],I=`${x}^${n}`,q='log '+(inv?`[1|${I}]`:I),c=`${x}${lt?'<':'>'}0`;
   return F('la',{q,ask:`化簡（$${c}$）`,a:o[k],w:o.map((s,i)=>i===k?null:[s,(i%2!==lt?(lt?`$${c}$，$log ${x}$ 冇意思。$log ${I}=${n}log ∣${x}∣$，而家 $∣${x}∣=−${x}$。`:`$${c}$，$−${x}$ 係負數，$log (−${x})$ 冇意思。`):'')+((i>1)!==inv?(inv?'倒數嘅 log 要加負號。':'唔係倒數，唔使加負號。'):'')]),steps:[q,`${inv?'−':''}log ${I}`,`${inv?'−':''}${n}log ∣${x}∣`,o[k]].filter((s,i,a)=>s!==a[i-1]),t:{dom:[lt?-1:1,0]}})},
-l6(){const t=rnd(1,4),ask='搵 $x$';
+l6(T){const t=T||rnd(1,4),ask='搵 $x$';
   if(t===1){const b=pick([2,3,4,5,10]),k=rnd(2,b===2?5:b===3?3:2),c=sgn()*rnd(1,9),N=b**k,q=`${LG(b)}(x${sg(c)})=${k}`,A=N-c;
     return FN('l6',{q,ask,a:neg(A),steps:[`$x${sg(c)}=${b}^${k}=${N}$`,`$x=${neg(A)}$`],w:[[neg(N+c),'搬去另一邊要變號。'],b*k!==N&&[neg(b*k-c),`$${b}^${k}$ 係 ${k} 個 ${b} 相乘，唔係 ${b}×${k}。`],k**b!==N&&k**b<5000&&[neg(k**b-c),`底數同指數調轉咗，應該係 $${b}^${k}$。`],[N,`仲未處理 $${sg(c)}$。`],b*k!==N&&[neg(b*k+c),`$${b}^${k}$ 唔係 ${b}×${k}，搬去另一邊亦要變號。`],...near(A)]})}
   if(t===2){const[p,i,j]=until(()=>[pick([2,2,3,5]),rnd(2,5),rnd(2,6)],([p,i,j])=>gcd(i,j)===1&&p**i<130&&p**j<260),s=Math.random()<.35?-1:1,A=fs(s*j,i),q=`${p**i}^{x}=${s<0?`[1|${p**j}]`:p**j}`;
@@ -590,6 +617,128 @@ dl(){const w0=(p,e)=>e<0?`[1|${p**-e}]`:String(p**e);
   const p=pick([2,3,5]),i=pick([2,2,3]),[c,h]=until(()=>[sgn()*rnd(1,12),sgn()*rnd(1,6)],([c,h])=>c%h===0&&Math.abs(c/h)>1),m=-c/h,A=fs(m,i),B=p**i;
   return FN('dl',{q:'',ask:`$${LG(p)}y$ 係 $${LG(B)}x$ 嘅線性函數（linear function），圖像嘅縱軸截距係 $${neg(c)}$，橫軸截距係 $${neg(h)}$。如果 $y=kx^{n}$，$n=$？`,a:A,steps:[`斜率 $=−[${neg(c)}|${neg(h)}]=${neg(m)}$`,`$${LG(p)}y=${neg(m)}${LG(B)}x${sg(c)}$`,`換底：$${LG(B)}x=[${LG(p)}x|${i}]$`,`$n=${A}$`],w:[[neg(m),`嗰個係斜率。兩個 log 嘅底唔同，仲要除以 ${i}。`],[neg(m*i),`換底係除以 ${i}，唔係乘。`],[fs(-m,i),'斜率嘅正負號錯咗。'],[neg(-m),'斜率嘅正負號錯咗，兩個 log 嘅底亦唔同。'],[neg(-m*i),`斜率嘅正負號錯咗，換底亦係除以 ${i}。`],[fs(i,m),'調轉咗。'],[neg(c),'嗰個係縱軸截距。'],[fs(m+1,i),'計錯數。'],[fs(m-1,i),'計錯數。']],t:{dl:[p,i,c,h],w:'n'}})}
 });
+/* ===== 多項式：兩個變數、排列、代入 ===== */
+const AB=()=>pick(['xy','ab','mn']).split(''),W2=(a,b,e,f)=>(e?pw(a,e):'')+(f?pw(b,f):'');
+/* l：[係數, a 的指數, b 的指數] */
+const P2=(l,a,b)=>{const s=l.filter(x=>x[0]).map(([c,e,f])=>e||f?term(c,1,'§').replace('§',W2(a,b,e,f)):term(c,0)).join('');return s?s.replace(/^\+/,''):'0'};
+const two2=()=>{const ps=shuffle([[2,1],[1,1],[1,2],[2,0],[0,2],[1,0],[0,1],[3,0],[0,3],[3,1],[2,2],[0,0]]).slice(0,rnd(3,4));return ps.map(p=>[Math.random()<.25?sgn():nzr(-9,9),...p])};
+const co1=G.coef,in1=G.info;
+Object.assign(G,{
+coef(){if(Math.random()<.5)return co1();const[a,b]=AB(),l=until(()=>two2().slice(0,3),l=>l.some(x=>x[1]&&x[2])),t=pick(l.filter(x=>x[1]&&x[2])),c=t[0],V=W2(a,b,t[1],t[2]);
+  return F('coef',{q:P2(l,a,b),ask:`$${V}$ 嘅係數（coefficient）`,a:neg(c),flip:true,steps:[`$${neg(c)}$`],
+    w:[c!==1&&['1','睇清楚前面個數。'],[neg(-c),'正負號都屬於係數。'],...l.filter(x=>x!==t).map(x=>[neg(x[0]),'嗰個係另一項嘅係數。']),[String(t[1]+t[2]),'嗰個係次數。'],[String(t[1]),'嗰個係指數。'],[String(t[2]),'嗰個係指數。'],['0','有呢一項。'],['3','計錯數。'],['5','計錯數。']]})},
+info(){if(Math.random()<.4)return in1();const[a,b]=AB();
+  if(Math.random()<.25){const l=two2(),n=l.length;return F('info',{q:P2(l,a,b),ask:'有幾多項（number of terms）',a:String(n),steps:[String(n)],w:[-2,-1,1,2,3].map(d=>[String(n+d),'數錯咗。'])})}
+  const mono=Math.random()<.3,l=mono?[[nzr(-9,9),rnd(1,7),rnd(1,7)]]:two2(),dg=Math.max(...l.map(x=>x[1]+x[2])),mx=Math.max(...l.flatMap(x=>[x[1],x[2]])),al=l.reduce((s,x)=>s+x[1]+x[2],0);
+  return F('info',{q:P2(l,a,b),ask:'次數（degree）',a:String(dg),steps:[String(dg)],w:[[String(mx),'同一項入面所有指數要加埋。'],mono&&[String(l[0][1]*l[0][2]),'指數要加，唔係乘。'],!mono&&al<dg+5&&[String(al),'唔使將所有項加埋。'],[String(l[0][1]+l[0][2]),'要睇次數最大嗰項。'],...[1,-1,2,-2,3].filter(d=>dg+d>0).map(d=>[String(dg+d),'計錯數。'])]})},
+/* 四個選擇＝降冪、升冪，各有一個正負號冇跟住走 */
+ord(){const dn=Math.random()<.5,m=Math.random()<.35;let a,b,ps;
+  if(m){[a,b]=AB();const n=rnd(2,3);ps=Array.from({length:n+1},(_,i)=>[i,n-i])}else{a=VR();b='';ps=shuffle([0,1,2,3,4,5]).slice(0,rnd(3,4)).map(p=>[p,0])}
+  const v=m?pick([0,1]):0,S=l=>P2(l,a,b),mk=(l,s)=>l.map((x,i)=>[Math.abs(x[0])*s[i],x[1],x[2]]);
+  const[l,D,U,s]=until(()=>{const l=shuffle(ps).map(p=>[Math.random()<.2?sgn():nzr(-9,9),...p]),D=[...l].sort((x,y)=>y[v+1]-x[v+1]);return[l,D,[...D].reverse(),l.map(x=>Math.sign(x[0]))]},([l,D,U,s])=>S(l)!==S(D)&&S(l)!==S(U)&&S(mk(dn?D:U,s))!==S(dn?D:U));
+  const A=dn?D:U,B=dn?U:D,Aw=mk(A,s),Bw=[...Aw].reverse(),y='每項前面嘅正負號要跟住嗰項走。',z='升冪同降冪調轉咗。';
+  return{skill:'ord',q:S(l),ask:`按 $${v?b:a}$ 嘅${dn?'降冪':'升冪'}排列`,g:null,st:null,t:null,ans:S(A),steps:[S(A)],ch:shuffle([{s:S(A),ok:1},{s:S(Aw),why:y},{s:S(B),why:z},{s:S(Bw),why:z+y}])}},
+sbs(){const ONE=[0,1,1,-1,-1,-1,2,-2,-2],mul=Math.random()<.45;let a,b='',l,x,y=0;
+  if(mul){[a,b]=AB();x=pick([1,-1,2,-2,3]);y=pick([1,-1,-1,2,-2]);l=pick([()=>[[nzr(-4,4),1,0],[nzr(-4,4),0,1]],()=>[[1,2,0],[sgn(),1,1]],()=>[[1,2,0],[sgn(),0,2]],()=>[[nzr(-4,4),1,1],[nzr(-5,5),0,0]],()=>[[nzr(-3,3),1,1],[sgn(),0,2]]])()}
+  else{a=VR();x=pick(ONE);l=pick([()=>[[nzr(-5,5),2,0],[nzr(-5,5),1,0],[nzr(-9,9),0,0]],()=>[[nzr(-3,3),2,0],[nzr(-9,9),0,0]],()=>[[sgn(),3,0],[nzr(-5,5),1,0]]])()}
+  const f=(x,y,g=(c,e)=>c**e)=>l.reduce((s,[c,e,h])=>s+c*g(x,e)*g(y,h),0),A=f(x,y),bad=(c,e)=>e>1?-(Math.abs(c)**e):c**e,dbl=(c,e)=>e>1?c*e:c**e;
+  const W=[[f(-x,y),'負數代入，正負號錯咗。'],[f(x,-y),'負數代入，正負號錯咗。'],[f(Math.abs(x),Math.abs(y)),'漏咗負號。'],[f(x,y,bad),'負數嘅雙數次方係正數。'],[f(x,y,dbl),'次方唔係乘。'],...[1,-1,2,-2].map(d=>[A+d,'計錯數。'])];
+  return FN('sbs',{q:P2(l,a,b),ask:b?`當 $${a}=${neg(x)}$ 同 $${b}=${neg(y)}$，求值`:`當 $${a}=${neg(x)}$，求值`,a:neg(A),steps:[neg(A)],w:[...W,[-A,'正負號錯咗。'],...W.slice(0,5).map(([n])=>[-n,'正負號錯咗。'])].map(([n,why])=>[neg(n+0),why])})},
+co2(){const[a,b]=AB(),[p,r]=pick([[[1,0],[0,1]],[[1,0],[0,1]],[[2,0],[1,1]],[[1,1],[0,2]],[[2,1],[1,2]],[[1,1],[1,0]]]),[c,d,e,f]=until(()=>[nzr(-9,9),nzr(-9,9),nzr(-9,9),nzr(-9,9)],([c,d,e,f])=>c+e&&d+f&&c+d+e+f),l=[[c,...p],[d,...r],[e,...p],[f,...r]],q=P2(Math.random()<.5?l:[l[0],l[1],l[3],l[2]],a,b),S=([x,y])=>P2([[x,...p],[y,...r]],a,b);
+  return VQ('co2',{q,ask:'化簡',v:[c+e,d+f],str:S,neg:[0,1],extra:[[P2([[c+d+e+f,p[0]+r[0],p[1]+r[1]]],a,b),'唔係同類項，唔可以加埋。']],lab:i=>i?'第二項':'第一項',steps:[q,S([c+e,d+f])],w:[d-f&&[[c+e,d-f],'正負號要跟住嗰項走。'],c-e&&[[c-e,d+f],'正負號要跟住嗰項走。']]})},
+su2(){const[a,b]=AB(),[p,r]=pick([[[1,0],[0,1]],[[1,0],[0,1]],[[2,0],[1,1]],[[1,1],[0,2]],[[2,0],[0,2]]]),m=Math.random()<.75,z=m?-1:1,[c,d,e,f]=until(()=>[rnd(1,9),nzr(-9,9),rnd(1,9),nzr(-9,9)],([c,d,e,f])=>c+z*e&&d+z*f),S=([x,y])=>P2([[x,...p],[y,...r]],a,b),q=`(${S([c,d])})${m?'−':'+'}(${S([e,f])})`,v=[c+z*e,d+z*f];
+  return VQ('su2',{q,ask:'化簡',v,str:S,ok:x=>x[0]||x[1],neg:[0,1],lab:i=>i?'第二項':'第一項',steps:[q,S(v)],w:[[[v[0],d-z*f],m?'減括號，入面每一項都要變號。':'正負號錯咗。'],[[c-z*e,d-z*f],m?'係相減，唔係相加。':'係相加，唔係相減。'],[[c-z*e,v[1]],'第一項正負號錯咗。']]})},
+di2(){const[a,b]=AB(),[g,h]=pick([[1,0],[0,1],[1,1],[1,1],[2,1],[1,2]]),[p,r]=pick([[[1,0],[0,1]],[[1,0],[0,1]],[[2,0],[0,1]],[[1,0],[0,2]]]),k=until(()=>nzr(-6,6),x=>x!==1),c=rnd(1,5),d=nzr(-6,6),q=`${P2([[k,g,h]],a,b)}(${P2([[c,...p],[d,...r]],a,b)})`,S=x=>P2([x.slice(0,3),x.slice(3)],a,b),v=[k*c,g+p[0],h+p[1],k*d,g+r[0],h+r[1]];
+  return VQ('di2',{q,ask:'展開（expand）',v,str:S,ok:x=>x[0]&&x[3]&&(x[1]!==x[4]||x[2]!==x[5]),neg:[0,3],mut:[],lab:i=>i<3?'第一項':'第二項',steps:[q,S(v)],
+    w:[[[...v.slice(0,3),d,...r],'第二項都要乘。'],[[...v.slice(0,3),k*d,...r],'第二項嘅變數都要乘。'],[[k*c,...p,...v.slice(3)],'第一項嘅變數都要乘。'],[[k+c,...v.slice(1)],'係數要乘，唔係加。'],[[...v.slice(0,3),k+d,v[4],v[5]],'係數要乘，唔係加。']]})},
+bi2(){const[a,b]=AB(),t=Math.random(),c=pick([1,1,2,3]),d=nzr(-5,5),e=t<.4?c:pick([1,1,2,3]),f=t<.2?d:t<.4?-d:nzr(-5,5),L=(x,y)=>P2([[x,1,0],[y,0,1]],a,b),S=([x,y,z])=>P2([[x,2,0],[y,1,1],[z,0,2]],a,b),q=t<.2?`(${L(c,d)})^2`:`(${L(c,d)})(${L(e,f)})`,v=[c*e,c*f+d*e,d*f];
+  return VQ('bi2',{q,ask:'展開（expand）',v,str:S,ok:x=>x[0]&&x[2],neg:[1,2],lab:i=>`第 ${i+1} 項`,steps:[q,S(v)],w:[[[v[0],0,v[2]],'漏咗中間兩項。'],[[v[0],c*f-d*e,v[2]],'中間兩項嘅正負號要睇清楚。'],[[v[0],v[1],d+f],'最後一項：要乘，唔係加。'],c+e!==c*e&&[[c+e,v[1],v[2]],'第一項：要乘，唔係加。']]})}
+});
+/* 負單項式的次方：加入負分數同兩個變數 */
+const pa1=G.pa;
+G.pa=()=>{if(Math.random()<.45)return pa1();const[a,b]=AB(),t=rnd(1,3),n=rnd(2,t===1?4:9),s=n%2?'−':'',go=(q,A,lo,hi)=>PM('pa',q,'化簡',s+A,lo,hi);
+  if(t===1){const k=until(()=>rnd(2,5),k=>k**n<700),m=pick([1,1,2,3]),K=k**n,f=(x,d)=>`[${pw(a,x)}|${d}]`;return go(`(−${f(m,k)})^${n}`,f(m*n,K),[k*n!==K&&f(m*n,k*n),f(m*n,k),m>1&&f(m+n,K),f(m,K)],[f(m*n,K*k),f(m*n+n,K),f(m*n+1,K)])}
+  if(t===2){const m=rnd(1,5),r=until(()=>rnd(1,5),r=>r!==m&&r+m>2),f=(x,y)=>`[${pw(a,x)}|${pw(b,y)}]`;return go(`(−${f(m,r)})^${n}`,f(m*n,r*n),[m+n<m*n&&f(m+n,r===1?r*n:r+n),r+n<r*n&&f(m*n,r+n),f(m*n,r),f(m,r*n)],[f(m*n+n,r*n),f(m*n,r*n+n),f(m*n+n,r*n+n)])}
+  const k=n<4?pick([1,2,3]):1,m=rnd(1,2),r=until(()=>rnd(1,5),r=>r!==m),K=k**n,f=(c,x,y)=>`${c===1?'':c}${pw(a,x)}${pw(b,y)}`;
+  return go(`(−${f(k,m,r)})^${n}`,f(K,m*n,r*n),[r>1&&r+n<r*n&&f(K,m*n,r+n),k>1&&k*n<K&&f(k*n,m*n,r*n),k>1&&f(k,m*n,r*n),f(K,m,r*n),f(K,m*n,r)],[k>1&&f(K*k,m*n,r*n),f(K,m*n,r*n+n),f(K,m*n+n,r*n)])};
+/* ===== 連乘與連加 =====
+   寫法：⏞{個數|式} 大括號喺上面，⏟{個數|式} 喺下面 */
+const row2=(x,o)=>`${x}${o}···${o}${x}`,rowOf=(x,o)=>`${x}${o}${x}${o}···${o}${x}`,lv=(v,A,B)=>lin(A,B).replace('n',v),pv=(b,v,A,B)=>`${b}^{${lv(v,A,B)}}`.replace(/\{([a-z])\}/,'{$1}');
+const down=(b,v,A,B)=>`${b}^{${A}${B<0?'+':'−'}${Math.abs(B)===1?'':Math.abs(B)}${v}}`;
+G.rep=()=>{const flip=Math.random()<.5;const t=Math.random(),v=pick(['n','m','k']),f=(q,a,w)=>F('rep',{q,ask:'化簡',a,steps:[a],w});
+  if(t<.55){const c=rnd(1,3),d=t<.15?1:rnd(1,3),div=t<.38,C=t<.15?1:c,z=div?-1:1,e=d+1,N=`⏞{${v}|${(div?rowOf:row2)(pw(v,C),'×')}}`,E=(A,B)=>pv(v,v,A,B),fr=k=>`${v}^{[${lv(v,C,0)}|${k}]}`;
+    if(div&&flip){const H=(A,B)=>down(v,v,A,B);return f(`[⏞{${v}|${rowOf(pw(v,d),'+')}}|⏟{${v}|${rowOf(pw(v,C),'×')}}]`,H(e,C),[
+      [E(C,-e),'分子減分母，唔好倒轉。'],[H(d,C),'連加有同樣多項，仲要乘多次。'],[E(C,-d),'分子減分母，唔好倒轉。'],[H(e,-C),'相除，指數要減。'],[H(d,-C),'相除，指數要減。'],[H(e+1,C),'指數計錯數。'],[H(e,C+1),'連乘嘅指數計錯。'],[E(C,-e-1),'分子減分母，唔好倒轉。']])}
+    return f(div?`[${N}|⏟{${v}|${rowOf(pw(v,d),'+')}}]`:flip?`(⏞{${v}|${row2(pw(v,d),'+')}})(${N})`:`(${N})(⏞{${v}|${row2(pw(v,d),'+')}})`,E(C,z*e),[
+      [E(C,z*d),'連加有同樣多項，仲要乘多次。'],[E(C,-z*e),div?'相除，指數要減。':'相乘，指數要加。'],div?C%e&&[fr(e),'相除，指數要減，唔係除。']:[E(C*e,0),'相乘，指數要加，唔係乘。'],[E(C,z*(e+1)),'指數計錯數。'],[E(C+1,z*e),'連乘嘅指數計錯。'],[E(C,-z*d),'正負同項數都錯。'],[E(C+1,z*d),'連乘同連加都計錯。'],div&&d>1&&C%d&&[fr(d),'相除，指數要減，唔係除。']])}
+  if(t<.8){const p=rnd(2,9),e=pick([1,1,2,3]),b=rnd(0,2),L=(A,B)=>pv(p,v,A,B),K=(A,B,why)=>[L(A,B),why,A+','+B],x=e===1&&!b?`${p}^{${v}}`:L(e,b);
+    return f(`⏞{${p}|${p===2?`${x}+${x}`:p===3?`${x}+${x}+${x}`:rowOf(x,'+')}}`,[L(e,b+1),e+','+(b+1)],[K(e*p,b*p,'連加唔係次方。'),K(e,b+p,'項數唔係加落指數。'),K(e,b+3,'指數計錯數。'),K(e+1,b,'指數計錯數。'),K(e+1,b+1,'指數計錯數。'),K(e,b+4,'指數計錯數。'),[pv(p*p,v,e,b),'底數唔使乘。',e*2+','+b*2],K(e*p,b*p+1,'連加唔係次方。')])}
+  const x=pick(['x','a','y']),d=rnd(1,2),E=B=>pv(x,v,1,B);
+  if(flip){const H=(A,B)=>down(x,v,A,B);return f(`[⏞{${v}|${rowOf(pw(x,d),'+')}}|⏟{${v}|${rowOf(x,'×')}}]`,v+H(d,1),[[H(d,1),`分子漏咗 $${v}$。`],[`[${H(d,1)}|${v}]`,`$${v}$ 喺分子。`],[v+E(-d),'分子減分母，唔好倒轉。'],[E(-d),'分子減分母，唔好倒轉。'],[`[${E(-d)}|${v}]`,'分子減分母，唔好倒轉。'],[v+H(d,-1),'相除，指數要減。'],[v+H(d+1,1),'指數計錯數。'],[H(d+1,1),'指數計錯數。']])}
+  return f(`[⏞{${v}|${rowOf(x,'×')}}|⏟{${v}|${rowOf(pw(x,d),'+')}}]`,`[${E(-d)}|${v}]`,[[E(-d-1),`分母係 $${v}$ 乘 $${pw(x,d)}$。`],[E(-d),`分母漏咗 $${v}$。`],[`${v}${E(-d)}`,`$${v}$ 喺分母。`],[`[${E(-d-1)}|${v}]`,'指數計錯數。'],[`[${E(d)}|${v}]`,'相除，指數要減。'],[E(d),'相除，指數要減。'],[`${v}${E(-d-1)}`,`$${v}$ 喺分母。`],[`${v}${E(d)}`,`$${v}$ 喺分母，指數要減。`]])};
+/* ===== 含變數的指數 ===== 錯選擇：指數相乘變 n²、(2n)³ 變 8n³、兩個變數相乘 */
+const VL=()=>pick(['n','m','k']),NB=()=>Math.random()<.5?pick(['a','x','y','b']):String(rnd(2,7));
+const mono=(c,x)=>term(c,1,'§').replace('§',x).replace(/^\+/,''),sum=l=>l.filter(x=>x[0]).map(([c,x])=>x?term(c,1,'§').replace('§',x):term(c,0)).join('').replace(/^\+/,'')||'0';
+const up=(b,e)=>e==='1'?b:`${b}^${/^\d+$/.test(e)?e:`{${e}}`}`;
+Object.assign(G,{
+e1(){const b=NB(),v=VL(),div=Math.random()<.45,z=div?-1:1,no=/\d/.test(b),[A,B,C,D]=until(()=>[rnd(1,3),pick([0,0,1,2,3,-1,-2]),rnd(1,3),pick([0,1,2,3,-1,-2,-3])],([A,B,C,D])=>(B||D)&&(B||D>0||!div)&&(div?A>C:1)),L=(x,y)=>[[x,v],[y]],W=(l,why)=>[up(b,sum(l)),why,sum(l)],
+  X=up(b,sum(L(A,B))),Y=up(b,sum(L(C,D))),E=L(A+z*C,B+z*D),pr=[[A*C,v+'^2'],[A*D+B*C,v],[B*D]];
+  return F('e1',{q:div?`[${X}|${Y}]`:`${X}×${Y}`,ask:'化簡',a:[up(b,sum(E)),sum(E)],steps:[up(b,sum(E))],w:[W(pr,div?'相除，指數要減。':'相乘，指數要加，唔係乘。'),
+    D&&W(L(A+z*C,B-z*D),div?'減嗰陣，每一項都要變號。':'常數正負錯咗。'),W(L(A-z*C,B-z*D),div?'相除，指數要減。':'相乘，指數要加。'),W([[A*C,v+'^2'],[B+z*D]],'變數相加，唔會變平方。'),no&&[up(String(b*b),sum(E)),'底數唔使乘。','#'+sum(L(2*(A+z*C),2*(B+z*D)))],W(L(A+z*C,B+z*D+1),'計錯數。'),W(L(A+z*C+1,B+z*D),'計錯數。'),W([[A+z*C,v+'^2'],[B+z*D]],'變數相加，唔會變平方。')].filter(x=>x&&x[2]!=='0'&&!/^−/.test(x[2]))})},
+e2(){const b=NB(),v=VL(),t=Math.random();let q,E,w;const W=(e,why)=>[up(b,e),why,e];
+  if(t<.75){const n=rnd(2,4),A=rnd(1,4),B=t<.45?0:until(()=>pick([1,2,3,-1,-2]),x=>x);q=`(${up(b,sum([[A,v],[B]]))})^${n}`;E=sum([[A*n,v],[B*n]]);const p=v+'^'+n;
+    w=B?[W(sum([[A*n,v],[B]]),'指數每一項都要乘。'),W(sum([[A,v],[B*n]]),'指數每一項都要乘。'),W(sum([[A,v],[B+n]]),'指數要乘，唔係加。'),W(sum([[A,p],[B*n]]),'變數唔使做次方。'),W(sum([[A*n,p],[B*n]]),'變數唔使做次方。'),W(sum([[A*n,v],[B+n]]),'指數每一項都要乘。')]
+      :[W(mono(A**n,p),'指數要乘，唔係做次方。'),W(mono(A*n,p),'變數唔使做次方。'),W(mono(A,p),'指數要乘，唔係做次方。'),W(mono(A**n,v),'指數要乘，唔係做次方。'),W(sum([[A,v],[n]]),'指數要乘，唔係加。'),W(mono(A+n,v),'指數要乘，唔係加。'),W(mono(A*n+n,v),'計錯數。')]}
+  else{const c=rnd(2,5),A=rnd(1,3),x=mono(A,v);q=`(${b}^${c})^{${x}}`;E=mono(A*c,v);w=[W(sum([[A,v],[c]]),'指數要乘，唔係加。'),W(mono(A+c,v),'指數要乘，唔係加。'),W(mono(A*c,v+'^2'),'變數唔會變平方。'),W(mono(A*c+c,v),'計錯數。'),W(mono(c,v+'^'+(A+1)),'指數要乘。'),W(sum([[A*c,v],[c]]),'計錯數。')]}
+  return F('e2',{q,ask:'化簡',a:[up(b,E),E],steps:[up(b,E)],w})},
+e3(){const p=pick([2,2,3,3,5]),mx=p===2?4:p===3?3:3,[i,j]=until(()=>[rnd(1,mx),rnd(1,mx)],([i,j])=>i!==j&&(Math.min(i,j)===1||p<5&&i<4&&j<4)),[x,y]=pick([['x','y'],['a','b'],['m','n']]),div=Math.random()<.35,z=div?-1:1,P=p**i,Q=p**j;
+  /* key：化做 p 做底之後，x、y、xy 嘅係數 */
+  const W=(k,A,B,C,why)=>[up(String(p**k),sum([[A,x],[B,y],[C,x+y]])),why,[k*A,k*B,k*C].join()];
+  const E=W(1,i,z*j,0,'');
+  return F('e3',{q:div?`[${P}^{${x}}|${Q}^{${y}}]`:`${P}^{${x}}×${Q}^{${y}}`,ask:'化簡做一個次方',a:[E[0],E[2]],steps:[E[0]],w:[!div&&W(1,0,0,i*j,'指數要加，唔係乘。'),div&&W(1,i,j,0,'相除，指數要減。'),W(1,j,z*i,0,'兩個底數化錯咗。'),div?i>j&&W(i-j,1,-1,0,'底數未相同，唔可以直接計。'):W(i+j,1,1,0,'底數未相同，唔可以直接計。'),!div&&W(i+j,0,0,1,'底數未相同，唔可以直接計。'),W(1,1,z,0,'未化做同一個底。'),W(1,i+j,z*(i+j),0,'每個指數乘返自己嗰個。'),W(Math.max(i,j),i,z*j,0,'底數都要化細。'),div&&W(1,0,0,i*j,'相除，指數要減。'),W(1,i,z*(j+1),0,'計錯數。')]})},
+/* 4^x=a，16^x=? */
+e4(){const t=rnd(1,3),P=pick([2,3,4,5,7,9,10]),x=pick(['x','n','k']),D=`${P}^{${x}}=a`;
+  if(t===1){const r=P<6?rnd(2,P<4?4:3):2,Q=P**r;return F('e4',{q:`${Q}^{${x}}`,ask:`設 $${D}$，用 $a$ 表示`,a:`a^${r}`,steps:[`a^${r}`],t:{e4:1,P,x},w:[[`${r}a`,'係次方，唔係乘。'],[`${P**(r-1)}a`,'底數大咗幾倍，唔等於個值大咗幾倍。'],[`a^${r+1}`,'計錯次方。'],[`a^${r*2}`,'計錯次方。'],[`${P}^{a}`,'$a$ 唔係指數。'],[`${r}^{a}`,'$a$ 唔係指數。'],[`${Q}a`,'唔係乘個底數。'],r>2&&[`a^${r-1}`,'計錯次方。']]})}
+  if(t===2){const A=pick([1,1,2]),B=pick([1,1,2,-1]),K=P**Math.abs(B),m=e=>e===1?'a':`a^${e}`,S=(k,e,d)=>d?`[${m(e)}|${k}]`:`${k}${m(e)}`,d=B<0,a=S(K,A,d);
+    return F('e4',{q:`${P}^{${sum([[A,x],[B]])}}`,ask:`設 $${D}$，用 $a$ 表示`,a,steps:[a],t:{e4:1,P,x},w:[[S(K,A,!d),'加定減睇錯咗。'],[`a${sg(d?-K:K)}`.replace(/^a/,m(A)),'係乘，唔係加。'],[`${m(A)}${sg(B)}`,'唔係直接加落 $a$ 度。'],[S(K,A+1,d),'$a$ 嘅次方計錯。'],[`a^${A+2}`,'個底數要留低。'],Math.abs(B)>1&&[`${P*2}${m(A)}`,'底數要做次方。'],[S(K*P,A,d),'次方計多咗一次。'],[m(A+1),'個底數要留低。']]})}
+  const[A,B]=pick([[1,1],[2,1],[1,2],[1,-1],[2,-1],[1,-2],[3,1]]),y={x:'y',n:'m',k:'m'}[x],m=(z,e)=>e===1?z:`${z}^${e}`,S=(A,B)=>B<0?`[${m('a',A)}|${m('b',-B)}]`:m('a',A)+m('b',B),z=B<0?'−':'+',c=(k,l)=>(k===1?'':k)+l,a=S(A,B),u=Math.abs(B);
+  return F('e4',{q:`${P}^{${sum([[A,x],[B,y]])}}`,ask:`設 $${D}$，$${P}^{${y}}=b$，用 $a$、$b$ 表示`,a,steps:[a],t:{e4:1,P,x,y},w:[[`${c(A,'a')}${z}${c(u,'b')}`,'指數相加，個值係相乘。'],[S(A,-B),'加定減睇錯咗。'],[`${m('a',A)}${z}${m('b',u)}`,'指數相加，個值係相乘。'],A*u>1&&[B<0?(A>1?`[${A}a|b]`:`[a|${u}b]`):`${A*u}ab`,'係次方，唔係乘。'],A!==u&&[S(u,B<0?-A:A),'兩個次方調轉咗。'],[S(A+1,B),'計錯次方。'],[S(A,B<0?B-1:B+1),'計錯次方。'],[S(A+1,-B),'計錯次方。']]})}
+});
+/* ===== 對數拆細：一個技能一關 ===== [原本題類, 用邊幾種] */
+const SUB={l0a:['l0',[5]],l0b:['l0',[2,2,2,2,1]],l0c:['l0',[3]],l0d:['l0',[4]],l1a:['l1',[1]],l1b:['l1',[2]],l1c:['l1',[3]],l1d:['l1',[4]],l2a:['l2',[1]],l2b:['l2',[2]],l2c:['l2',[3,4]],
+ l3a:['l3',[1]],l3b:['l3',[2]],l3c:['l3',[3]],l3d:['l3',[4]],l4a:['l4',[1]],l4b:['l4',[2]],l6a:['l6',[1]],l6b:['l6',[2]],l6c:['l6',[3]],l6d:['l6',[4]]};
+for(const k in SUB)G[k]=()=>{const q=G[SUB[k][0]](pick(SUB[k][1]));q.skill=k;return q};
+/* 拆細之後易估中嗰幾關：四個選擇一律兩個特徵 × 兩個特徵 */
+const FX=(k,q,ask,a,w,steps,t)=>F(k,{q,ask,a,w,steps,t}),ON='寫做一個 log（字母全部大過 0）',LB=()=>LG(pick([10,10,2,3,5,7]));
+Object.assign(G,{
+l1a(){const l=LB(),[x,y]=pick(['xy','ab','mn','kp']).split(''),t=Math.random(),[m,n]=until(()=>[rnd(2,7),rnd(2,7)],([m,n])=>m!==n&&Math.abs(m*n-m-n)>1&&m*n<43),wM='入面係相乘，唔係相加。',wD='log 相加，入面係相乘。';
+  if(t<.25){const[i,j]=until(()=>[rnd(2,6),rnd(2,6)],([i,j])=>Math.abs(i*j-i-j)>1),X=e=>`${l}${x}^${e}`,d=sgn();return FX('l1a',`${X(i)}+${X(j)}`,ON,X(i+j),[[X(i*j),'同底相乘，指數相加。'],[X(i+j+d),'指數計錯數。'],[X(i*j+d),'同底相乘，指數相加。']],[`${l}(${x}^${i}×${x}^${j})`,X(i+j)])}
+  if(t<.45){const d=sgn(),S=v=>l+v;return FX('l1a',`${l}${m}+${l}${n}`,ON,S(m*n),[[S(m+n),wM],[S(m*n+d),'計錯數。'],[S(m+n+d),wM]],[`${l}(${m}×${n})`,S(m*n)])}
+  const up=t<.72,P=c=>`${l}${c}${x}${y}`,Q=c=>`${l}[${c}${x}|${y}]`,A=up?P:Q,B=up?Q:P;
+  return FX('l1a',up?`${l}${m}${x}+${l}${n}${y}`:`${l}${m}${x}+${l}[${n}|${y}]`,ON,A(m*n),[[A(m+n),wM],[B(m*n),wD],[B(m+n),wM]],[up?`${l}(${m}${x}×${n}${y})`:`${l}(${m}${x}×[${n}|${y}])`,A(m*n)])},
+l1b(){const l=LB(),[x,y]=pick(['xy','ab','mn','kp']).split(''),t=Math.random(),[m,n]=until(()=>[rnd(2,7),rnd(2,7)],([m,n])=>Math.abs(m*n-m-n)>1&&m*n-m>2),wM='入面係相除，唔係相減。',wD='log 相減，入面係相除。';
+  if(t<.25){const[i,j]=until(()=>[rnd(6,15),rnd(2,4)],([i,j])=>i%j===0&&Math.abs(i/j-i+j)>1&&i/j>1),X=e=>`${l}${x}^${e}`,d=i/j===2?1:sgn();return FX('l1b',`${X(i)}−${X(j)}`,ON,X(i-j),[[X(i/j),'同底相除，指數相減。'],[X(i-j+d),'指數計錯數。'],[X(i/j+d),'同底相除，指數相減。']],[`${l}[${x}^${i}|${x}^${j}]`,X(i-j)])}
+  if(t<.45){const d=n>2?sgn():1,S=v=>l+v;return FX('l1b',`${l}${m*n}−${l}${m}`,ON,S(n),[[S(m*n-m),wM],[S(n+d),'計錯數。'],[S(m*n-m+d),wM]],[`${l}[${m*n}|${m}]`,S(n)])}
+  const up=t<.72,P=c=>`${l}${c}${x}${y}`,Q=c=>`${l}[${c}${x}|${y}]`,A=up?Q:P,B=up?P:Q,c=n>2&&Math.random()<.5?n-1:m*n-m,wC=c===n-1?'計錯數。':wM;
+  return FX('l1b',up?`${l}${m*n}${x}−${l}${m}${y}`:`${l}${m*n}${x}−${l}[${m}|${y}]`,ON,A(n),[[A(c),wC],[B(n),wD],[B(c),wC]],[up?`${l}[${m*n}${x}|${m}${y}]`:`${l}(${m*n}${x}×[${y}|${m}])`,A(n)])},
+l0c(){const b=pick([2,2,3,3,4,5,6,7,8,9,10,10]),k=until(()=>rnd(1,5),k=>b===10?k<5:b**k<700),N=b**k,g=Math.random()<.45?1:-1,q=LG(b)+(g>0?N:b===10&&Math.random()<.5?(1/N).toFixed(k):`[1|${N}]`),A=neg(g*k),st=[`$${pz(String(b),g*k)}$ 就係 log 入面個數`,`$${q}=${A}$`],s1='正負號錯咗：細過 1 嘅數，log 先係負數。',s2='調轉咗。',s3='計錯數。';
+  if(k===1)return FX('l0c',q,'計出數值',A,[[neg(-g),s1],[neg(-b),'問嘅係指數，唔係底數。'],[String(b),'問嘅係指數，唔係底數。']],st);
+  const j=k===2?3:k+sgn(),z=Math.random();return FX('l0c',q,'計出數值',A,z<.4?[[neg(-g*k),s1],[neg(-j),s3],[String(j),s3]]:z<.75?[[neg(-g*k),s1],[fs(-1,k),s2],[fs(1,k),s2]]:[[neg(g*j),s3],[fs(g,k),s2],[fs(g,j),s2]],st)},
+l0d(){const[p,n]=until(()=>[rnd(2,7),rnd(2,4)],([p,n])=>p**n<350),B=p**n,s=sgn(),q=LG(B)+(s<0?`[1|${p}]`:p),A=fs(s,n),st=[`$${B}^{[1|${n}]}=${p}$`,`$${q}=${A}$`],j=n===2?3:n+sgn(),s1='正負號錯咗。',s2=`調轉咗：問嘅係 ${B} 嘅幾多次方。`;
+  return FX('l0d',q,'計出數值',A,(z=>z<.5?[[fs(-s,n),s1],[fs(s,j),'計錯數。'],[fs(-s,j),s1]]:z<.75?[[fs(-s,n),s1],[neg(s*n),s2],[neg(-s*n),s2]]:0)(Math.random())||[[fs(s,j),'計錯數。'],[neg(s*n),s2],[neg(s*j),s2]],st)},
+l3b(){const q=G.l3(2),up=!q.ans.startsWith('['),i=up?+q.ans.replace('a',''):+q.ans.match(/\|(\d+)/)[1],j=i===2?3:i+sgn(),m=c=>`${c}a`,d=c=>`[a|${c}]`,[A,B]=up?[m,d]:[d,m];
+  return FX('l3b',q.q,q.ask,A(i),[[B(i),'乘定除調轉咗：底數越大，log 嘅絕對值越細。'],[A(j),'計錯數。'],[B(j),'乘定除調轉咗。']],q.steps,q.t)},
+l6c(){const b=pick([2,3,5,6,10,4]),k=pick([1,1,2]),r=b**k,pm=Math.random()<.5,q=pm?`${LG(b)}x^2=${2*k}`:`2${LG(b)}x=${2*k}`,z=2*k<r&&Math.random()<.5?2*k:r*r,o=[String(r),'±'+r,String(z),'±'+z],a=pm?1:0;
+  return FX('l6c',q,'搵 $x$',o[a],o.map((s,i)=>i===a?null:[s,(i>1?(z<r?'嗰個係指數，仲要變返次方。':'仲要開方。'):'')+(i%2!==a?(pm?'$x$ 係負數嗰陣，$x^2$ 都係正數，所以兩個都啱。':`$${LG(b)}x$ 入面係 $x$，一定要大過 0。`):'')]).filter(Boolean),pm?[`$x^2=${b}^${2*k}=${r*r}$`,`$x=±${r}$`]:[`$${LG(b)}x=${k}$`,`$x=${r}$`])},
+l6d(){const q=G.l6(4),X=+q.ans,Y=q.ch.concat(q.steps.map(s=>({s}))).map(c=>(c.s||'').match(/^\$x=(\d+)\$ 或 \$x=−(\d+)\$$/)).find(Boolean)[2];
+  const e='因式分解之後嘅正負號要睇清楚。',c=sgn(),u=Math.random(),ok=X+c>0&&+Y+c>0&&Math.abs(X-Y)>1;if(u<.35)return FX('l6d',q.q,q.ask,q.ans,[[String(Y),e],[neg(-Y),`代返入去，$log$ 入面會係負數，唔啱。`],[neg(-X),e]],q.steps);if(u<.7&&ok)return FX('l6d',q.q,q.ask,q.ans,[[String(Y),e],[String(X+c),'計錯數。'],[String(+Y+c),'計錯數。']],q.steps);
+  return FX('l6d',q.q,q.ask,q.ans,[[`$${X}$ 或 $−${Y}$`,`$x=−${Y}$ 代返入去，$log$ 入面係負數，要捨去。`],[String(Y),'因式分解之後嘅正負號要睇清楚。'],[`$${Y}$ 或 $−${X}$`,'因式分解之後嘅正負號要睇清楚，亦要代返入去驗。']],q.steps)}
+});
+
+/* 互換寫法：用圖形代替數字，計唔到，一定要識搬位。■ 同 ◆ 縮細之後太似，唔會同時出 */
+G.l0s=()=>{const[b,k,N]=until(()=>shuffle(['▲','■','●','★','◆']).slice(0,3),l=>!(l.includes('■')&&l.includes('◆'))),W=(b,N,k)=>`log_{${b}} ${N}=${k}`,P=(b,k,N)=>`${N}=${b}^{${k}}`,t={sy:[b,k,N]},a='底數、指數同答案嘅位置調轉咗。';
+  return Math.random()<.5?F('l0s',{q:P(b,k,N),ask:'寫做 log',a:W(b,N,k),steps:[W(b,N,k)],t,w:[[k,N,b],[b,k,N],[N,b,k],[k,b,N],[N,k,b]].map(z=>[W(...z),a])})
+    :F('l0s',{q:W(b,N,k),ask:'寫做次方',a:P(b,k,N),steps:[P(b,k,N)],t,w:[[k,b,N],[b,N,k],[N,k,b],[k,N,b],[N,b,k]].map(z=>[P(...z),a])})};
 /* ---- math:end ---- */
 /* ---- tr:start ---- */
 /* 顯示文字：內部字句 → [中文, English]。{1} 係第 1 個括號，{s1} 係統計量 */
@@ -622,6 +771,10 @@ const TX=[
  ['寫做 '+M1+' 嘅一個次方（'+M1+'）','以 {1} 的冪表示，其中 {2}','Express as a power of {1}, where {2}'],
  ['寫做根號（'+M1+'）','以根式表示，其中 {1}','Express in radical form, where {1}'],
  ['計出數值','求值','Find the value'],
+ ['按 '+M1+' 嘅降冪排列','按 {1} 的降冪排列下列多項式','Arrange in descending powers of {1}'],
+ ['按 '+M1+' 嘅升冪排列','按 {1} 的升冪排列下列多項式','Arrange in ascending powers of {1}'],
+ ['當 '+M1+'，求值','當 {1}，求多項式的值','Find the value of the polynomial when {1}'],
+ ['當 '+M1+' 同 '+M1+'，求值','當 {1} 及 {2}，求多項式的值','Find the value of the polynomial when {1} and {2}'],
  ['分母有理化（rationalize）','將分母有理化','Rationalize the denominator'],
  ['搵 \\$x\\$（只計實數）','求方程的實根','Find the real root(s) of the equation'],
  ['等於幾多？（只計實數）','求值','Find the value'],
@@ -652,6 +805,8 @@ const LAW={
  prod:["積的次方","Power of a product","$(ab)^{n}=a^{n}b^{n}$",["(3a)^2","3a×3a","9a^2"]],
  quot:["商的次方","Power of a quotient","$([a|b])^{n}=[a^{n}|b^{n}]$",["([a|b])^2","[a|b]×[a|b]","[a^2|b^2]"]],
  neg:["分母的指數較大","Larger index in the denominator","$[a^{m}|a^{n}]=[1|a^{n−m}]$",["[a^2|a^5]","[a·a|a·a·a·a·a]","[1|a^3]"]],
+ pn:["負數的次方","Powers of negative numbers","$(−a)^2=a^2$，$(−a)^3=−a^3$",["(−2)^3","(−2)×(−2)×(−2)","−8"]],
+ pa:["負單項式的次方","Powers of negative monomials","$(−ka^{m})^{n}=(−k)^{n}a^{mn}$",["(−2x^3)^3","(−2)^3×x^{3×3}","−8x^9"]],
  c1:["兩步運算","Two-step problems","$(a^{m})^{n}×a^{p}$",["(a^2)^3×a^4","a^6×a^4","a^10"]],
  c2:["係數與兩個變數","Coefficients and two variables","$(ka^{m})^{n}$",["(3a^4)^2","3^2×a^{4×2}","9a^8"]],
  c3:["三步運算","Three-step problems","$[(ka^{m})^{n}|a^{p}]$",["[(3x^5)^2|x^4]","[9x^10|x^4]","9x^6"]],
@@ -662,6 +817,11 @@ const LAW={
  d2:["卷二題型：係數","Paper 2 type: coefficients","$[(kx^{m})^{n}|cx^{p}]$",["[(2x^3)^4|4x^5]","[16x^12|4x^5]","4x^7"]],
  d3:["卷二題型：同底","Paper 2 type: same base","$[8^{n}|4^{n}]=[2^{3n}|2^{2n}]$",["[9^{2n+1}|3^{n+4}]","[3^{4n+2}|3^{n+4}]","3^{4n+2−(n+4)}","3^{3n−2}"]],
  d4:["卷二題型：同指數","Paper 2 type: same index","$a^{n}×b^{n}=(ab)^{n}$",["4^15×5^30","2^30×5^30","(2×5)^30","10^30"]],
+ e1:["含變數的指數：乘法與除法","Variable indices: product and quotient","$a^{m}×a^{n}=a^{m+n}$，$[a^{m}|a^{n}]=a^{m−n}$",0],
+ e2:["含變數的指數：冪的次方","Variable indices: power of a power","$(a^{m})^{n}=a^{mn}$",0],
+ e3:["含變數的指數：化為同底","Variable indices: same base","$(p^{m})^{x}=p^{mx}$",0],
+ e4:["以已知的冪表示","In terms of a given power","$(a^{m})^{x}=(a^{x})^{m}$",0],
+ rep:["連乘與連加","Repeated multiplication and addition","$⏞{n|a×a×···×a}=a^{n}$，$⏞{n|a+a+···+a}=na$",0],
  rt:["根式與分數指數","Radicals and rational indices","$@n{a^{m}}=a^{[m|n]}$",["@3{a^2}","a^{[2|3]}"]],
  rv:["分數指數求值","Values of rational indices","$a^{[m|n]}=(@n{a})^{m}$",["8^{[2|3]}","(@3{8})^2","2^2","4"]],
  rx:["分數指數的運算","Operations with rational indices","$@n{a}×@m{a}=a^{[1|n]+[1|m]}$",["[a^2|@{a}]","[a^2|a^{[1|2]}]","a^{2−[1|2]}","a^{[3|2]}"]],
@@ -669,13 +829,29 @@ const LAW={
  ev:["奇次方根與偶次方根","Odd and even roots",0,0],
  sr:["根式與絕對值","Roots and absolute values","$@{x^2}=∣x∣$，$@3{x^3}=x$",0],
  sg:["根式與絕對值：指定範圍","Roots and absolute values: given range","$x<0$：$∣x∣=−x$",0],
- l0:["對數的定義","Definition of logarithm","$log_a N=k$ ⟺ $a^{k}=N$",0],
- l1:["對數的性質","Properties of logarithms","$log M+log N=log MN$",0],
- l2:["對數求值","Values of logarithms","$log M−log N=log [M|N]$",0],
- l3:["換底公式","Change of base","$log_a N=[log N|log a]$",0],
- l4:["以已知對數表示","In terms of given logarithms","$log 12=2log 2+log 3$",0],
+ l0a:["指數式與對數式","Exponential and logarithmic forms","$log_a N=k$ ⟺ $N=a^{k}$",0],
+ l0s:["指數式與對數式：圖形","Exponential and logarithmic forms: shapes","$log_a N=k$ ⟺ $N=a^{k}$",0],
+ l0b:["對數的值：整數","Values of logarithms: integers","$log_a a^{k}=k$",0],
+ l0c:["對數的值：正負整數","Values of logarithms: positive and negative integers","$log_a [1|a^{k}]=−k$",0],
+ l0d:["對數的值：分數","Values of logarithms: fractions","$log_a @n{a}=[1|n]$",0],
+ l1a:["對數相加","Sum of logarithms","$log M+log N=log MN$",0],
+ l1b:["對數相減","Difference of logarithms","$log M−log N=log [M|N]$",0],
+ l1c:["冪的對數","Logarithm of a power","$nlog M=log M^{n}$",0],
+ l1d:["對數的性質：兩步","Properties of logarithms: two steps","$mlog M+nlog N=log M^{m}N^{n}$",0],
+ l2a:["對數求值：相加","Values of logarithms: sum","$log M+log N=log MN$",0],
+ l2b:["對數求值：相減","Values of logarithms: difference","$log M−log N=log [M|N]$",0],
+ l2c:["對數求值：兩步","Values of logarithms: two steps","$nlog M=log M^{n}$",0],
+ l3a:["換底公式","Change of base","$log_a N=[log N|log a]$",0],
+ l3b:["換底：底數為冪","Change of base: base is a power","$log_{27} x=[log_3 x|3]$",0],
+ l3c:["換底：底數與真數互換","Change of base: interchanging","$log_b a=[1|log_a b]$",0],
+ l3d:["換底：對數相乘","Change of base: product","$log_a b×log_b c=log_a c$",0],
+ l4a:["以已知對數表示","In terms of given logarithms","$log 12=2log 2+log 3$",0],
+ l4b:["以 $log 2$ 表示","In terms of $log 2$","$log 5=1−log 2$",0],
  la:["對數與絕對值","Logarithms and absolute values","$log x^2=2log ∣x∣$",0],
- l6:["指數方程與對數方程","Exponential and logarithmic equations",0,0],
+ l6a:["對數方程","Logarithmic equations","$log_a x=k$ ⟺ $x=a^{k}$",0],
+ l6b:["指數方程","Exponential equations","$a^{m}=a^{n}$ ⟺ $m=n$",0],
+ l6c:["對數方程：正負根","Logarithmic equations: signs of roots","$log x^2=2log ∣x∣$",0],
+ l6d:["對數方程：兩個對數","Logarithmic equations: two logarithms","$log M+log N=log MN$",0],
  coef:["係數","Coefficients",0,0],
  info:["項數、常數項與次數","Terms, constant terms and degrees",0,0],
  like:["同類項","Like terms",0,0],
@@ -683,7 +859,12 @@ const LAW={
  dist:["單項式乘多項式","Monomial times polynomial","$a(b+c)=ab+ac$",0],
  sub:["多項式的加減","Adding and subtracting polynomials","$−(a+b)=−a−b$",0],
  bin:["二項式相乘","Product of two binomials","$(a+b)(c+d)=ac+ad+bc+bd$",0],
- tri:["二項式乘三項式","Binomial times trinomial","$(a+b)(c+d+e)$",0],
+ ord:["多項式的排列","Arranging terms",0,0],
+ sbs:["多項式的值","Value of a polynomial",0,0],
+ co2:["合併同類項：兩個變數","Collecting like terms: two variables",0,0],
+ su2:["多項式的加減：兩個變數","Adding and subtracting: two variables","$−(a+b)=−a−b$",0],
+ di2:["單項式乘多項式：兩個變數","Monomial times polynomial: two variables","$a(b+c)=ab+ac$",0],
+ bi2:["二項式相乘：兩個變數","Product of two binomials: two variables","$(a+b)(c+d)=ac+ad+bc+bd$",0],
  mc:["$y=mx+c$ 的圖像","Graph of $y=mx+c$","$y=mx+c$",0],
  int:["截距","Intercepts","$ax+by=c$",0],
  slope:["斜率","Slope",0,0],
@@ -704,25 +885,48 @@ const LAW={
 /* 關卡：[題類, 每題限時（秒）, 名（混合關先要）, 1＝唔使過關就開] */
 const S=['mul','div','pow','prod','quot','neg'],IL=[[['mul'],8]];
 for(let i=1;i<6;i++)IL.push([[S[i]],8],[S.slice(0,i+1),8,`混合：頭 ${i+1} 條公式`]);
+IL.push([['pn'],8,0,1],[['pa'],14],[['pn','pa'],11,'混合：負數的次方']);
 IL.push([['c1'],16],[['c2'],16],[['c3'],25],[['c4'],35],[['c1','c2','c3','c4'],25,'大混合：所有多步題'],
- [['n0'],10,0,1],[['n1'],14],[['n0','n1'],12,'混合：零指數同負指數'],[['d1'],40],[['d2'],35],[['d1','d2'],38,'混合：卷一格式同係數題'],[['d3'],40],[['d4'],30],[['d3','d4'],35,'混合：同底同埋同指數'],[['d1','d2','d3','d4'],38,'DSE 大混合'],
+ [['e1'],12,0,1],[['e2'],10],[['e3'],16],[['e4'],16],[['rep'],16],[['e1','e2','e3','e4','rep'],14,'混合：含變數的指數'],
+ [['n0'],10,0,1],[['n1'],14],[['n0','n1'],12,'混合：零指數同負指數'],[['d1'],40],[['d2'],35],[['d1','d2'],38,'混合：卷一格式同係數題'],[['d3'],40],[['d4'],30],[['d3','d4'],35,'混合：同底同埋同指數'],[['d1','d2','d3','d4','e3','e4','rep'],29,'DSE 大混合'],
  [['rt'],14,0,1],[['rv'],15],[['rt','rv'],15,'混合：根號同分數指數'],[['rx'],35],[['sd'],22],[['rt','rv','rx','sd'],22,'混合：根號基本功'],
  [['ev'],12,0,1],[['sr'],14],[['ev','sr'],13,'混合：單數定雙數'],[['sg'],16],[['ev','sr','sg'],15,'大混合：次方根同絕對值'],
- [['l0'],12,0,1],[['l1'],15],[['l0','l1'],14,'混合：意思同公式'],[['l2'],22],[['l3'],22],[['l2','l3'],22,'混合：計數值同換底'],[['l4'],28],[['la'],16],[['l6'],30],[['l1','l2','l3','l4','la','l6'],26,'log 大混合']);
+ [['l0a'],12,0,1],[['l0s'],12],[['l0b'],8],[['l0c'],10],[['l0d'],14],[['l0a','l0s','l0b','l0c','l0d'],12,'混合：定義'],
+ [['l1a'],8,0,1],[['l1b'],8],[['l1c'],8],[['l1d'],15],[['l1a','l1b','l1c','l1d'],12,'混合：性質'],
+ [['l2a'],16,0,1],[['l2b'],16],[['l2c'],24],[['l2a','l2b','l2c'],20,'混合：求值'],
+ [['l3a'],22,0,1],[['l3b'],18],[['l3c'],16],[['l3d'],18],[['l3a','l3b','l3c','l3d'],20,'混合：換底'],
+ [['l4a'],26,0,1],[['l4b'],26],[['la'],16],[['l4a','l4b','la'],24,'混合：表示'],
+ [['l6a'],18,0,1],[['l6b'],22],[['l6c'],14],[['l6d'],40],[['l6a','l6b','l6c','l6d'],26,'混合：方程'],
+ [['l1d','l2a','l2b','l2c','l3a','l3b','l3c','l3d','l4a','l4b','la','l6a','l6b','l6c','l6d'],22,'log 大混合']);
+/* 關卡掣：顯示公式或例題；冇列出嘅題類照寫名 */
+const CARD={mul:'a^{m}×a^{n}=a^{m+n}',div:'[a^{m}|a^{n}]=a^{m−n}',pow:'(a^{m})^{n}=a^{mn}',prod:'(ab)^{n}=a^{n}b^{n}',quot:'([a|b])^{n}=[a^{n}|b^{n}]',neg:'[a^{m}|a^{n}]=[1|a^{n−m}]',
+ pn:'(−2)^3',pa:'(−2x^3)^3',c1:'(a^2)^3×a^4',c2:'(3a^4)^2',c3:'[(3x^5)^2|x^4]',c4:'[(x^3y^4)^3|x^10y^5]',
+ e1:'a^{2n+1}×a^{n−3}',e2:'(a^{2n})^3',e3:'9^{x}×27^{y}',e4:'3^{x}=a，9^{x}=?',rep:'[⏞{n|n×n×···×n}|⏟{n|n+n+···+n}]',
+ n0:'a^{−n}=[1|a^{n}]',n1:'a^2×a^{−5}',d1:'[(a^2b^{−1})^3|a^{−4}b^5]',d2:'[(2x^3)^4|4x^5]',d3:'[9^{2n+1}|3^{n+4}]',d4:'4^15×5^30',
+ rt:'@3{a^2}=a^{[2|3]}',rv:'8^{[2|3]}',rx:'[a^2|@{a}]',sd:'@{12}+@{27}',ev:'−@6{64}',sr:'@{x^2}=∣x∣',sg:'x<3，@{(x−3)^2}',
+ l0a:'log_2 8=3',l0s:'log_{▲} ★=●',l0b:'log_5 25',l0c:'log_3 [1|9]',l0d:'log_4 2',l1a:'log M+log N=log MN',l1b:'log M−log N=log [M|N]',l1c:'nlog M=log M^{n}',l1d:'2log x−3log y',
+ l2a:'log_6 4+log_6 9',l2b:'log_2 48−log_2 3',l2c:'2log 5+log 4',l3a:'log_8 16',l3b:'log_{27} x=[log_3 x|3]',l3c:'log_b a=[1|log_a b]',l3d:'log_3 7×log_7 9',
+ l4a:'log 12=2log 2+log 3',l4b:'log 5=1−log 2',la:'log x^2=2log ∣x∣',l6a:'log_2 (x+1)=3',l6b:'25^{x}=125',l6c:'log_2 x^2=4',l6d:'log x+log (x−3)=1',
+ coll:'−5t+9−7t+5',dist:'−3y(4y^2−6y)',sub:'(5m^2+9m)−(9m^2−5)',bin:'(a−5)(2a−4)',co2:'−4a−b−9a+5b',su2:'(8m+3n)−(m−4n)',di2:'3ab(3a−6b)',bi2:'(x−3y)(x+4y)',
+ mc:'y=mx+c',ab:'ax+by=k',xab:'x+ay+b=0',add:'x→x+c',tim:'x→kx',lina:'x→kx+c',negk:'x→c−kx'};
 const GAMES=[
- {id:'index',name:['指數與根式','Indices and surds'],key:'index-balloon-v1',L:IL.slice(0,37),sec:[[["指數定律","Laws of indices"],0,11],[["指數定律：多步運算","Laws of indices: multi-step"],11,16],[["負指數與 DSE 題型","Negative indices and DSE types"],16,26],[["根式與分數指數","Radicals and rational indices"],26,32],[["方根與絕對值","Roots and absolute values"],32,37]]},
- {id:'log',name:['對數','Logarithms'],key:'balloon-log-v1',L:IL.slice(37),sec:[[["定義與性質","Definition and properties"],0,3],[["求值與換底","Values and change of base"],3,6],[["DSE 題型","DSE types"],6,10]]},
- {id:'poly',name:['多項式','Polynomials'],key:'balloon-poly-v1',L:[[['coef'],9],[['info'],10],[['coef','info'],9,'混合：係數、項數、常數項、次數'],[['like'],10],[['coll'],16],[['like','coll'],14,'混合：同類項'],[['dist'],16],[['sub'],25],[['coll','dist','sub'],20,'混合：合併、乘括號、加減'],[['bin'],28],[['tri'],50],[['coef','info','coll','dist','sub','bin','tri'],28,'大混合']],sec:[[["基本概念","Basic concepts"],0,3],[["加法與減法","Addition and subtraction"],3,9],[["展開","Expansion"],9,12]]},
+ {id:'index',name:['指數與根式','Indices and surds'],key:'index-balloon-v1',L:IL.slice(0,46),sec:[[["指數定律","Laws of indices"],0,11],[["負數的次方","Powers of negative numbers"],11,14],[["指數定律：多步運算","Laws of indices: multi-step"],14,19],[["含變數的指數","Indices with variables"],19,25],[["負指數與 DSE 題型","Negative indices and DSE types"],25,35],[["根式與分數指數","Radicals and rational indices"],35,41],[["方根與絕對值","Roots and absolute values"],41,46]]},
+ {id:'log',name:['對數','Logarithms'],key:'balloon-log-v1',L:IL.slice(46),sec:[[["對數的定義","Definition of logarithm"],0,6],[["對數的性質","Properties of logarithms"],6,11],[["對數求值","Values of logarithms"],11,15],[["換底公式","Change of base"],15,20],[["DSE 題型","DSE types"],20,24],[["指數方程與對數方程","Exponential and logarithmic equations"],24,29],[["總測驗","Final test"],29,30]]},
+ {id:'poly',name:['多項式','Polynomials'],key:'balloon-poly-v1',L:[[['coef'],9],[['info'],10],[['ord'],14],[['sbs'],14],[['coef','info','ord','sbs'],12,'混合：基本概念'],[['like'],10],[['coll'],16],[['like','coll'],14,'混合：同類項'],[['dist'],16],[['sub'],25],[['coll','dist','sub'],20,'混合：合併、乘括號、加減'],[['bin'],28],[['co2'],14,0,1],[['su2'],16],[['di2'],14],[['bi2'],28],[['co2','su2','di2','bi2'],18,'混合：兩個變數'],[['coef','info','ord','sbs','coll','dist','sub','bin','co2','su2','di2','bi2'],20,'大混合']],sec:[[["基本概念","Basic concepts"],0,5],[["運算：一個變數","Operations: one variable"],5,12],[["運算：兩個變數","Operations: two variables"],12,17],[["總測驗","Final test"],17,18]]},
  {id:'line',name:['直線圖像','Graphs of straight lines'],key:'balloon-line-v1',L:[[['mc'],8],[['int'],14],[['slope'],14],[['int','slope'],14,'混合：截距同斜率'],[['ab'],14],[['xab'],16],[['mc','ab','xab'],14,'混合：睇圖定正負'],[['size'],18],[['two'],25],[['ab','xab','size','two'],20,'混合：正負同大細'],[['dsl'],45],[['ab','xab','size','two','dsl'],32,'大混合']],sec:[[["截距與斜率","Intercepts and slope"],0,4],[["係數的正負","Signs of coefficients"],4,7],[["係數的大小與 DSE 題型","Sizes of coefficients and DSE types"],7,12]]},
  {id:'data',name:['數據的變換','Changing data'],key:'balloon-data-v1',L:[[['add'],10],[['tim'],10],[['add','tim'],10,'混合：加同乘'],[['vari'],10],[['add','tim','vari'],10,'混合：連方差'],[['lina'],14],[['negk'],15],[['lina','negk'],15,'混合：又乘又加、用常數減'],[['sdv'],20],[['shift'],30],[['ins'],14],[['sdv','shift','ins'],22,'混合：互換、字母、加入平均數'],[['dsd'],45],[['lina','negk','sdv','shift','ins','dsd'],25,'大混合']],sec:[[["加法與乘法","Addition and multiplication"],0,5],[["先乘後加","Multiplying then adding"],5,8],[["DSE 題型","DSE types"],8,14]]}];
 
 /* ---- 顯示 ---- */
+/* 圖形自己畫，唔靠字款，每部機一樣大 */
+const SHP={'●':'M10 .8a9.2 9.2 0 1 0 0 18.4a9.2 9.2 0 1 0 0-18.4z','■':'M1.8 1.8h16.4v16.4h-16.4z','▲':'M10 1L19.8 18.4H.2z','◆':'M10 0L20 10L10 20L0 10z','★':'M10 .2L12.5 7.2L19.9 7.4L14 11.9L16.1 19L10 14.8L3.9 19L6 11.9L.1 7.4L7.5 7.2z'};
 const op=c=>`<span class="o">${c}</span>`;
 const mt=(s,i,a,b)=>{let z=0;for(;i<s.length;i++){if(s[i]===a)z++;else if(s[i]===b&&!--z)return i}return i};
 const R=s=>{let o='',i=0;while(i<s.length){const c=s[i];
-  if(c==='['){const e=mt(s,i,'[',']'),x=s.slice(i+1,e);let k=0,z=0;for(;k<x.length;k++){if(x[k]==='[')z++;else if(x[k]===']')z--;else if(x[k]==='|'&&!z)break}const n=x.slice(0,k),d=x.slice(k+1);o+=`<span class="f"><span>${R(n)}</span><span>${R(d)}</span></span>`;i=e+1}
+  if(SHP[c]){o+=`<svg class="shp" viewBox="0 0 20 20" role="img" aria-label="${c}" data-s="${c}"><path d="${SHP[c]}"/></svg>`;i++}
+  else if(c==='['){const e=mt(s,i,'[',']'),x=s.slice(i+1,e);let k=0,z=0;for(;k<x.length;k++){if('[{'.includes(x[k]))z++;else if(']}'.includes(x[k]))z--;else if(x[k]==='|'&&!z)break}const n=x.slice(0,k),d=x.slice(k+1);o+=`<span class="f"><span>${R(n)}</span><span>${R(d)}</span></span>`;i=e+1}
   else if(c==='@'){const b=s.indexOf('{',i),e=mt(s,b,'{','}'),n=s.slice(i+1,b);o+=`<span class="rt">${n?`<em>${R(n)}</em>`:''}<svg viewBox="0 0 10 20" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12.5L2.4 11L5 19.4L10 .6" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg><b>${R(s.slice(b+1,e))}</b></span>`;i=e+1}
   else if(s.startsWith('log',i)){o+='<span class="lg">log</span>';i+=3}
+  else if(c==='⏞'||c==='⏟'){const e=mt(s,i+1,'{','}'),x=s.slice(i+2,e),k=x.indexOf('|'),b=x.slice(k+1),up=c==='⏞',m=b.includes('×'),P=[`<small>${R(x.slice(0,k))} ${LN?(m?'times':'terms'):m?'個':'項'}</small>`,`<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="${up?'M1 9.5Q1.500 5 6 5H44Q49 5 50 .5Q51 5 56 5H94Q98.500 5 99 9.5':'M1 .5Q1.500 5 6 5H44Q49 5 50 9.5Q51 5 56 5H94Q98.500 5 99 .5'}" fill="none" stroke="currentColor" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`,`<span${b.includes('^')?' class="hi"':''}>${R(b)}</span>`];o+=`<span class="bc${up?' up':''}">${(up?P:P.reverse()).join('')}</span>`;i=e+1}
   else if(c==='∣'){o+='|';i++}
   else if(c==='_'){if(s[i+1]==='{'){const e=s.indexOf('}',i);o+=`<sub>${R(s.slice(i+2,e))}</sub>`;i=e+1}else{o+=`<sub>${/[a-z]/.test(s[i+1])?`<i>${s[i+1]}</i>`:s[i+1]}</sub>`;i+=2}}
   else if(c==='^'){let e=i+1,t;if(s[e]==='{'){e=mt(s,e,'{','}');t=s.slice(i+2,e);e++}else{while(e<s.length&&/\d/.test(s[e]))e++;t=s.slice(i+1,e)}o+=`<sup>${R(t)}</sup>`;i=e}
@@ -732,7 +936,16 @@ const math=(s,c='')=>`<span class="m ${c}">${R(s)}</span>`;
 const cjk=/[\u4e00-\u9fff]|^I/;
 const T=s=>s.split('$').map((x,i)=>i%2?math(x):x).join('');
 let LN=0;try{LN=localStorage.getItem('balloon-lang')==='en'?1:0}catch{}
-const t=(z,e)=>LN?e:z,ask=q=>trAsk(q.ask,LN)||q.ask,loc=s=>LN?half(s):s;
+/* 題目唔寫字：睇式就知做乜嘅，指示留空；有條件就淨係寫條式。交返 undefined＝照寫字 */
+const sy=q=>{const s=q.ask||'',c=(s.match(/\$[^$]*\$/g)||[]).map(x=>x.slice(1,-1)),J=l=>l.length?`$${l.join('，')}$`:'';
+  if(/^(化簡，用正指數表示|化簡做一個次方|合成一個底|化簡（合併同類項）|化簡|展開（expand）|展開，按降冪排列（descending powers）|計出數值|分母有理化（rationalize）|等於幾多？（只計實數）|寫做次方|寫做 log)$/.test(s)||/^化簡（.*係任何實數）$/.test(s))return'';
+  if(s.startsWith('寫做一個 log')){const l=[...new Set(q.q.replace(/log/g,'').match(/[A-Za-z]/g)||[])].sort();return J(l.length?[l.join('，')+'>0']:[])}
+  if(/^搵 \$x\$/.test(s))return'$x=?$';
+  if(/^寫做 .*嘅一個次方/.test(s))return J(c.slice(1));
+  if(/^(化簡（|寫做根號（)/.test(s))return J(c);
+  if(/^設 .*表示$/.test(s))return J(c.filter(x=>x!=='a'&&x!=='b'));
+  if(/^當 .*求值$/.test(s))return J(c)};
+const t=(z,e)=>LN?e:z,ask=q=>{const z=sy(q);return z===undefined?trAsk(q.ask,LN)||q.ask:loc(z)},loc=s=>LN?half(s):s;
 const O=(s,q)=>{const o=trOpt(s,q,LN);return o?`<span class="tx">${T(o)}</span>`:math(loc(s))};
 const X=s=>s.includes('$')||cjk.test(s)?`<span class="tx">${T(s)}</span>`:math(s);
 const steps=a=>{let n=0;return`<div class="steps">${a.filter(Boolean).map(s=>s.includes('$')||cjk.test(s)?`<div class="tx">${T(s)}</div>`:`<div class="m">${n++?op('='):''}${R(s)}</div>`).join('')}</div>`};
@@ -747,73 +960,83 @@ const graph=(g,dark)=>{const f=v=>100+v*88,y=v=>100-v*88,C=dark?'#0a2350':'#fff'
       o+=txt(at[0],at[1]+5,`${it('L')}<tspan font-size="10" dy="3">${i+1}</tspan>`,K[i])}});
   (g.k||[]).forEach(([a,v,s])=>{o+=a==='x'?`<path d="M${f(v)} 95v10" stroke="${C}" stroke-width="2"/>${txt(f(v),119,s)}`:`<path d="M95 ${y(v)}h10" stroke="${C}" stroke-width="2"/>${txt(90,y(v)+5,s,C,'end')}`});
   return`<svg class="gr" viewBox="0 -4 206 204" role="img" aria-label="${t('直線圖像','Graph')}">${o}</svg>`};
-const body=(q,dark)=>`${q.ask?`<div class="ask">${T(ask(q))}</div>`:''}${q.q?`<div class="big1">${math(loc(q.q)).replace(/，|, /g,'$&<wbr>').replace(/\)([−+]?<span class="o">[−+]<\/span>)?\(/g,(m,a)=>`)<wbr>${a||''}(`)}</div>`:''}${q.g?graph(q.g,dark):''}${q.st?`<div class="st3">${q.st.map((s,i)=>`<span>${RN[i]}. ${math(s)}</span>`).join('')}</div>`:''}`;
+const body=(q,dark)=>`${q.ask&&ask(q)?`<div class="ask">${T(ask(q))}</div>`:''}${q.q?`<div class="big1">${(q.q.includes('⏞')?math(loc(q.q)):math(loc(q.q)).replace(/，|, /g,'$&<wbr>').replace(/\)([−+]?<span class="o">[−+]<\/span>)?\(/g,(m,a)=>`)<wbr>${a||''}(`))}</div>`:''}${q.g?graph(q.g,dark):''}${q.st?`<div class="st3">${q.st.map((s,i)=>`<span>${RN[i]}. ${math(s)}</span>`).join('')}</div>`:''}`;
 
 /* ---- 遊戲 ---- */
 /* 對數第 10 關（直線圖像）拎走咗：總測驗由第 11 關變第 10 關 */
-const v2=d=>{if(d.v!==2){d.v=2;delete d.best[9];if(d.best[10])d.best[9]=d.best[10];delete d.best[10];delete d.sk.dl}return d};
-const load=g=>{const d={n:10,best:{},sk:{},all:false};try{const z=localStorage.getItem(g.key);
+const v2=d=>{if(!(d.v>1)){d.v=2;delete d.best[9];if(d.best[10])d.best[9]=d.best[10];delete d.best[10];delete d.sk.dl}
+  /* 對數由 10 關拆做 29 關：舊成績搬去對應嘅綜合關 */
+  if(d.v===2){const b={},T=[4,9,,13,18,,,21,27,28];for(const i in d.best)if(T[i]!==undefined)b[T[i]]=d.best[i];d.best=b;d.v=3}
+  /* 第 2 關係新加（圖形）：之後嘅關推後一關 */
+  if(d.v===3){const b={};for(const i in d.best)b[i<1?i:+i+1]=d.best[i];d.best=b;d.v=4}return d};
+const load=g=>{const d={best:{},sk:{},all:false};try{const z=localStorage.getItem(g.key);
   /* 對數以前係指數第 38–48 關：第一次開就搬成績過嚟 */
-  if(!z&&g.id==='log'){const o=JSON.parse(localStorage.getItem('index-balloon-v1')||'{}');for(const i in o.best||{})if(i>36)d.best[i-37]=o.best[i];for(const k of new Set(g.L.flatMap(l=>l[0])))if(o.sk&&o.sk[k])d.sk[k]=o.sk[k];d.n=o.n||10;return v2(d)}
-  const o={...d,...JSON.parse(z||'{}')};return g.id==='log'?v2(o):o}catch{return d}};
+  if(!z&&g.id==='log'){const o=JSON.parse(localStorage.getItem('index-balloon-v1')||'{}');if(o.v>1)o.best={};for(const i in o.best||{})if(i>36)d.best[i-37]=o.best[i];for(const k of new Set(g.L.flatMap(l=>l[0])))if(o.sk&&o.sk[k])d.sk[k]=o.sk[k];v2(d);localStorage.setItem(g.key,JSON.stringify(d));return d}
+  const o={...d,...JSON.parse(z||'{}')};if(g.id==='index'&&!(o.v>1)){load(GAMES.find(x=>x.id==='log'));
+    /* 第 12–14 關係新加（負數的次方）：舊第 12 關起全部推後三關 */
+    const b={};for(const i in o.best)if(i<37)b[i<11?i:+i+3]=o.best[i];o.best=b;o.v=2}
+  /* 第 20–25 關係新加（含變數的指數）：之後嘅關推後六關 */
+  if(g.id==='index'&&o.v===2){const b={};for(const i in o.best)b[i<19?i:+i+6]=o.best[i];o.best=b;o.v=3}
+  /* 多項式：加咗七關、拎走一關，舊成績搬去新位 */
+  if(g.id==='poly'&&o.v!==2){const b={},T=[0,1,4,5,6,7,8,9,10,11,,17];for(const i in o.best)if(T[i]!==undefined)b[T[i]]=o.best[i];o.best=b;delete o.sk.tri;o.v=2}
+  return g.id==='log'?v2(o):o}catch{return d}};
 let gm=null,L=[],D={},V={v:'menu'},t0=0,held=0,hid=0,timer=0;
 const save=()=>{try{localStorage.setItem(gm.key,JSON.stringify(D))}catch{}};
 const app=document.getElementById('app');
 const isMix=l=>l[0].length>1,nm=k=>LAW[k][LN],name=i=>{const l=L[i];return!isMix(l)?T(nm(l[0][0])):/大混合/.test(l[2])?t('總測驗','Final test'):t('綜合練習','Mixed practice')};
-const passed=i=>D.best[i]&&D.best[i].st>0,open=i=>D.all||i===0||L[i][3]||passed(i-1);
+const passed=i=>D.best[i]&&D.best[i].st>0,open=i=>D.all||i===0||L[i][3]||passed(i)||passed(i-1),cnt=i=>isMix(L[i])?20:10;
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n),need=n=>Math.ceil(n*.9);
+const top3=i=>t(`★★★：全部答對，且平均每題不超過 ${L[i][1]/2} 秒`,`★★★: all correct, averaging ${L[i][1]/2} s or less per question`);
 const hero=(t,p,btn)=>`<header class="hero"><h1 id="ttl">${t}</h1>${btn}</header>`;
 
 const menu=()=>{app.innerHTML=`<div class="top"><span></span><button class="quiet" data-lang>${t('English','中文')}</button></div>`+hero(t('數學測試','Maths Test'),'','')+`<div class="levels games">${GAMES.map(g=>{const d=load(g),k=g.L.filter((_,i)=>d.best[i]&&d.best[i].st>0).length;return`<a class="lv gm" href="#${g.id}"><span><b>${g.name[LN]}</b></span><span class="st">${k}/${g.L.length}</span></a>`}).join('')}</div>`};
 
 const home=()=>{let nx=L.findIndex((_,i)=>open(i)&&!passed(i));
-  const card=i=>{const b=D.best[i],o=open(i);return`<button class="lv ${i===nx?'next':''}" data-lv="${i}" ${o?'':'disabled'}><b>${i+1}</b><span><small>${name(i)}</small></span><span class="st">${o?`<span class="stars" aria-label="${b?b.st:0}/3">${stars(b?b.st:0)}</span>${b?`${b.t.toFixed(1)} ${t('秒','s')}`:''}`:t('未解鎖','Locked')}</span></button>`};
+  const face=i=>{const c=!isMix(L[i])&&CARD[L[i][0][0]];return c?`<span role="img" aria-label="${nm(L[i][0][0]).replace(/\$/g,'')}">${T('$'+c+'$')}</span>`:`<span><small>${name(i)}</small></span>`};
+  const card=i=>{const b=D.best[i],o=open(i);return`<button class="lv ${i===nx?'next':''}" data-lv="${i}" ${o?'':'disabled'}><b>${i+1}</b>${face(i)}<span class="st">${o?`<span class="stars" aria-label="${b?b.st:0}/3">${stars(b?b.st:0)}</span>${b?`${b.t.toFixed(1)} ${t('秒','s')}`:''}`:t('未解鎖','Locked')}</span></button>`};
   const st=[...new Set(L.flatMap(l=>l[0]))].filter(k=>D.sk[k]);
   app.innerHTML=`<div class="top"><button class="quiet" data-menu>${t('主頁','Home')}</button><button class="quiet" data-lang>${t('English','中文')}</button></div>${hero(gm.name[LN],'',nx<0?'':`<button class="go" data-lv="${nx}">${t(`開始第 ${nx+1} 關`,`Start level ${nx+1}`)}</button>`)}
-  <div class="row"><span id="nl">${t('每關題數','Questions per level')}</span><div class="seg" role="group" aria-labelledby="nl">${[10,20].map(n=>`<button data-n="${n}" aria-pressed="${D.n===n}">${n}</button>`).join('')}</div></div>
   ${gm.sec.map(([h,a,b])=>`<h2>${h[LN]}</h2><div class="levels">${L.slice(a,b).map((_,k)=>card(a+k)).join('')}</div>`).join('')}
   ${st.length?`<h2>${t('各題型準確率','Accuracy by topic')}</h2>${st.map(k=>{const[r,n]=D.sk[k],p=Math.round(r/n*100);return`<div class="stat"><span>${T(nm(k))}</span><div class="bar"><i style="width:${p}%"></i></div><span>${p}% (${r}/${n})</span></div>`}).join('')}`:''}`;
   let taps=0;document.getElementById('ttl').onclick=()=>{if(++taps===5){D.all=!D.all;save();draw()}}};
 
-const intro=()=>{const l=L[V.i],k=l[0][0],w=LAW[k];
+const intro=()=>{const l=L[V.i],k=l[0][0],w=LAW[k],N=cnt(V.i);
   const ex=()=>{if(w[3])return steps(w[3]);const q=G[k]();return`<div class="ex">${body(q,true)}<div class="exa">${t('答案：','Answer: ')}${O(q.ans,q)}</div></div>`};
   app.innerHTML=`<div class="top"><button class="quiet" data-home>${t('返回','Back')}</button><span>${t(`第 ${V.i+1} 關`,`Level ${V.i+1}`)}</span></div><h2>${name(V.i)}</h2>
   ${isMix(l)?`<div class="card">${l[0].map(k=>`<div>${T(nm(k))}</div>`).join('')}</div>`:`<div class="card">${w[2]?`<div class="big">${T(loc(w[2]))}</div>`:''}<h3>${t('例題','Example')}</h3>${ex()}</div>`}
-  <p style="margin-top:16px">${t(`共 ${D.n} 題。答對至少 ${need(D.n)} 題，且平均每題不超過 ${l[1]} 秒，即可過關。`,`${D.n} questions. To pass: at least ${need(D.n)} correct, averaging ${l[1]} s or less per question.`)}</p><button class="go" data-start>${t('開始','Start')}</button>`};
+  <p style="margin-top:16px">${t(`共 ${N} 題。答對至少 ${need(N)} 題，且平均每題不超過 ${l[1]} 秒，即可過關。完成後才顯示對錯。`,`${N} questions. To pass: at least ${need(N)} correct, averaging ${l[1]} s or less per question. Results are shown at the end.`)}</p><p>${top3(V.i)}</p><button class="go" data-start>${t('開始','Start')}</button>`};
 
 const sig=q=>[q.q,q.ask,q.st,JSON.stringify(q.g)].join();
 const start=i=>{const l=L[i],seen=new Set(),qs=[];let bag=[];
-  while(qs.length<D.n){if(!bag.length)bag=shuffle(l[0]);const k=bag.pop();let q,g=0;do q=G[k]();while(seen.has(sig(q))&&g++<40);seen.add(sig(q));qs.push(q)}
+  while(qs.length<cnt(i)){if(!bag.length)bag=shuffle(l[0]);const k=bag.pop();let q,g=0;do q=G[k]();while(seen.has(sig(q))&&g++<40);seen.add(sig(q));qs.push(q)}
   V={v:'play',i,qs,at:0,log:[],picked:-1};draw()};
 
 const fit=(m,w)=>{if(m&&m.offsetWidth>w)m.style.fontSize=Math.floor(parseFloat(getComputedStyle(m).fontSize)*w/m.offsetWidth*.98)+'px'};
-const play=()=>{clearTimeout(timer);const q=V.qs[V.at],n=V.qs.length,ok=V.log.filter(x=>x.ok).length,av=V.log.length?V.log.reduce((s,x)=>s+x.t,0)/V.log.length:0,done=V.picked>=0,c=done&&q.ch[V.picked];
+const play=()=>{clearTimeout(timer);const q=V.qs[V.at],n=V.qs.length,av=V.log.length?V.log.reduce((s,x)=>s+x.t,0)/V.log.length:0,done=V.picked>=0;
   const long=q.ch.some(x=>!x.s.includes('[')&&!cjk.test(x.s)&&x.s.length>13);
   app.innerHTML=`<div class="top"><button class="quiet" data-home>${t('離開','Quit')}</button><span>${V.at+1} / ${n}</span><span>${V.log.length?t(`平均 ${av.toFixed(1)} 秒`,`Average ${av.toFixed(1)} s`):t(`限時 ${L[V.i][1]} 秒`,`Limit ${L[V.i][1]} s`)}</span></div>
   <div class="scene"><div class="q ${q.g?'wg':''}" id="q">${body(q)}</div></div>
-  <div class="ans ${long?'one':''}">${q.ch.map((x,k)=>`<button data-a="${k}" ${done?'disabled':''} class="${!done?'':x.ok?'right':k===V.picked?'wrong':'dim'}">${O(x.s,q)}</button>`).join('')}</div>
-  <div aria-live="polite">${done&&!c.ok?`<div id="fb"><button class="go" data-next>${V.at+1<n?t('下一題','Next'):t('查看成績','Results')}</button></div>`:''}</div>`;
+  <div class="ans ${long?'one':''}">${q.ch.map((x,k)=>`<button data-a="${k}" ${done?'disabled':''} class="${!done?'':k===V.picked?'sel':'dim'}">${O(x.s,q)}</button>`).join('')}</div>`;
   const box=document.getElementById('q'),bm=box.querySelector('.big1 .m');fit(bm,box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight));
-  if(bm&&parseFloat(getComputedStyle(bm).fontSize)<22){bm.style.fontSize='24px';bm.style.whiteSpace='normal'}
+  if(bm&&!bm.querySelector('.bc')&&parseFloat(getComputedStyle(bm).fontSize)<22){bm.style.fontSize='24px';bm.style.whiteSpace='normal'}
   app.querySelectorAll('.ans button').forEach(b=>fit(b.querySelector('.m'),b.clientWidth-14));
   if(!done){t0=performance.now();held=0}
-  else if(c.ok)timer=setTimeout(next,550);
-  else document.getElementById('fb').scrollIntoView({block:'nearest'})};
-const answer=k=>{if(V.v!=='play'||V.picked>=0)return;const q=V.qs[V.at],x=q.ch[k];if(!x)return;
-  V.log.push({ok:!!x.ok,t:(performance.now()-t0-held)/1000,k});V.picked=k;
-  const s=D.sk[q.skill]||[0,0];D.sk[q.skill]=[s[0]+(x.ok?1:0),s[1]+1];save();draw()};
+  else timer=setTimeout(next,300)};
+const answer=k=>{if(V.v!=='play'||V.picked>=0)return;const x=V.qs[V.at].ch[k];if(!x)return;
+  V.log.push({ok:!!x.ok,t:(performance.now()-t0-held)/1000,k});V.picked=k;draw()};
 const next=()=>{clearTimeout(timer);if(V.v!=='play'||V.picked<0)return;V.picked=-1;
-  if(++V.at<V.qs.length)return draw();
+  if(++V.at<V.qs.length){draw();return scrollTo(0,0)}
+  V.log.forEach((x,k)=>{const q=V.qs[k].skill,s=D.sk[q]||[0,0];D.sk[q]=[s[0]+(x.ok?1:0),s[1]+1]});
   const n=V.qs.length,ok=V.log.filter(x=>x.ok).length,t=V.log.reduce((s,x)=>s+x.t,0)/n,lim=L[V.i][1];
   const st=ok<need(n)||t>lim?0:ok===n&&t<=lim/2?3:ok===n||t<=lim*.7?2:1,b=D.best[V.i];
   if(!b||st>b.st||(st===b.st&&t<b.t&&st))D.best[V.i]={st,t,ok,n};save();
   V={...V,v:'end',ok,t,st};draw();scrollTo(0,0)};
 
-const end=()=>{const{ok,t:av,st,i}=V,n=V.qs.length,lim=L[i][1],more=st&&i<L.length-1,bad=V.log.map((x,k)=>x.ok?0:{q:V.qs[k],c:V.qs[k].ch[x.k]}).filter(Boolean);
+const end=()=>{const{ok,t:av,st,i}=V,n=V.qs.length,lim=L[i][1],more=st&&i<L.length-1,bad=V.log.map((x,k)=>x.ok?0:{k,q:V.qs[k],c:V.qs[k].ch[x.k]}).filter(Boolean);
   app.innerHTML=`<div class="top"><button class="quiet" data-home>${t('返回','Back')}</button><span>${t(`第 ${i+1} 關`,`Level ${i+1}`)}</span></div><div class="bigstars" aria-label="${st}/3">${stars(st)}</div><h2 style="margin-top:6px">${st?t('過關','Passed'):t('未能過關','Not passed')}</h2>
-  <div class="res"><div><b>${ok}/${n}</b>${t(`答對（要求：${need(n)}）`,`correct (need ${need(n)})`)}</div><div><b>${av.toFixed(1)} ${t('秒','s')}</b>${t(`平均每題（限時：${lim} 秒）`,`per question (limit ${lim} s)`)}</div></div>
+  <div class="res"><div><b>${ok}/${n}</b>${t(`答對（要求：${need(n)}）`,`correct (need ${need(n)})`)}</div><div><b>${av.toFixed(1)} ${t('秒','s')}</b>${t(`平均每題（限時：${lim} 秒）`,`per question (limit ${lim} s)`)}</div></div>${st<3?`<p>${top3(i)}</p>`:''}
   <div class="row">${more?`<button class="go" data-lv="${i+1}">${t('下一關','Next level')}</button>`:''}<button class="${more?'quiet':'go'}" data-again>${t('重做','Try again')}</button></div>
-  ${bad.length?`<h2>${t('答錯的題目','Incorrect answers')}</h2>${bad.map(x=>`<div class="card"><div class="ex">${body(x.q,true)}</div><p>${t('你的答案：','Your answer: ')}${O(x.c.s,x.q)}</p><p>${t('正確答案：','Correct answer: ')}${O(x.q.ans,x.q)}</p></div>`).join('')}`:''}`};
+  ${bad.length?`<h2>${t('答錯的題目','Incorrect answers')}</h2>${bad.map(x=>`<div class="card"><h3>${t(`第 ${x.k+1} 題`,`Question ${x.k+1}`)}</h3><div class="ex">${body(x.q,true)}</div><p>${t('你的答案：','Your answer: ')}${O(x.c.s,x.q)}</p><p>${t('正確答案：','Correct answer: ')}${O(x.q.ans,x.q)}</p></div>`).join('')}`:''}`};
 
 const draw=()=>({menu,home,intro,play,end})[V.v]();
 const go=v=>{clearTimeout(timer);V=v;draw();scrollTo(0,0)};
@@ -824,10 +1047,8 @@ app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return
   else if('menu'in d)location.hash='';
   else if('home'in d)go({v:'home'});
   else if('lv'in d)go({v:'intro',i:+d.lv});
-  else if('n'in d){D.n=+d.n;save();draw()}
   else if('start'in d||'again'in d){start(V.i);scrollTo(0,0)}
-  else if('a'in d)answer(+d.a);
-  else if('next'in d){next();scrollTo(0,0)}});
+  else if('a'in d)answer(+d.a)});
 addEventListener('keydown',e=>{if(e.repeat||V.v!=='play')return;if(/^[1-4]$/.test(e.key))answer(e.key-1)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=performance.now();else if(hid){if(hid>t0)held+=performance.now()-hid;hid=0}});
 addEventListener('hashchange',route);route();
